@@ -197,6 +197,29 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .role .ic{width:min(38vw,150px);flex:none}
 .role strong{font-size:24px}
 .role span{font-size:14px}
+.chips.hs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips.hs::-webkit-scrollbar{display:none}
+.chips.hs .chip{flex:none}
+.chips.lock{opacity:.45;pointer-events:none}
+.pinfo{text-align:center;font-size:13px;color:var(--mute);margin:6px 0 0;min-height:18px}
+.spill{cursor:pointer;color:var(--ink);font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:13px;width:max-content;max-width:100%}
+.spill .pv{margin:0;grid-template-columns:repeat(5,6px);gap:1.5px}
+.spill .pv u{width:6px;height:6px;border-radius:1.5px}
+.spill .pv u.t{background:var(--acc)}
+.brow.skip{opacity:.22}
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,6,30,.7);padding:16px}
+.modal.on{display:flex}
+.sheet{width:min(400px,100%);max-height:100%;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:20px;color:var(--ink)}
+.sheet h3{margin:0 0 4px;font-size:22px}
+.sheet p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pgrid .ph{text-align:center;font-weight:700;font-size:18px}
+.pgrid button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.pgrid button.on{background:var(--acc);border-color:transparent;color:#fff}
+.prow{display:flex;gap:8px;margin-top:16px}
+.prow .cta,.prow .ghost{margin-top:0;flex:1;width:auto;padding:12px;font-size:16px}
+#v-shaker-setup .chip{padding:7px 12px;font-size:13px}
+#v-shaker-setup .lbl{margin-top:10px}
 </style>
 </head>
 <body>
@@ -215,7 +238,8 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 
  <section class="view" id="v-shaker-setup">
   <div class="glass"><h2>Choose your shaker</h2>
-   <div class="car"><button class="arr" id="prv" aria-label="Previous color">‹</button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color">›</button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div><div class="opts"><label class="addc" title="Add a custom shaker color"><span class="pl" aria-hidden="true">+</span>Custom color<input type="color" id="shPick" value="#00b4d8" aria-label="Pick a custom shaker color"></label><button class="vtg on" id="vtog" aria-pressed="true"></button></div>
+   <div class="car"><button class="arr" id="prv" aria-label="Previous color">‹</button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color">›</button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div><div class="lbl">Winning pattern</div><div class="chips" id="spt"></div><div class="pinfo" id="pinfo"></div>
+   <div class="opts"><label class="addc" title="Add a custom shaker color"><span class="pl" aria-hidden="true">+</span>Custom color<input type="color" id="shPick" value="#00b4d8" aria-label="Pick a custom shaker color"></label><button class="vtg on" id="vtog" aria-pressed="true"></button></div>
    <button class="cta" id="startShake">Start calling</button></div>
  </section>
 
@@ -230,6 +254,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
    </svg>
    <div class="ball idle" id="ball"><div><div class="nm">?</div></div></div>
    <div class="hint" id="hint" aria-live="polite">Shake your phone, or hold the button.</div>
+   <button class="spill" id="spill" aria-label="Change winning pattern"></button>
    <div class="recent" id="recent"></div>
    <button class="shakebtn" id="shakeBtn">Hold to shake</button>
    <div class="glass" style="margin-top:16px;padding:12px"><div class="board" id="board"></div></div>
@@ -255,6 +280,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
   <button class="cta sec" id="newCard">New game</button>
  </section>
 </div>
+<div class="modal" id="pe"><div class="sheet" role="dialog" aria-label="Design a custom pattern"><h3>Design your pattern</h3><p>Tap the squares that must be marked to win.</p><div class="pgrid" id="pgrid"></div><div class="prow"><button class="ghost" id="peClear">Clear</button><button class="ghost" id="peCancel">Cancel</button><button class="cta" id="peSave">Save</button></div></div></div>
 <div class="win" id="win"><div><h2>BINGO!</h2><p id="winTxt">You completed the pattern.</p><button class="cta" id="winOk" style="max-width:260px">Nice</button></div></div>
 <canvas id="cf"></canvas>
 <div id="fx"></div>
@@ -267,6 +293,7 @@ const darker=h=>{const n=parseInt(h.slice(1),16),f=.45;return "#"+[n>>16&255,n>>
 try{(JSON.parse(safe("bn-sc")||"[]")).forEach(h=>{if(HEX.test(h))SH.push(["Custom",h.toLowerCase()])});(JSON.parse(safe("bn-cc")||"[]")).forEach(h=>{if(HEX.test(h))CD.push(["Custom",h.toLowerCase(),darker(h)])})}catch(e){}
 const rows=[...Array(5)].map((_,r)=>[...Array(5)].map((_,c)=>r*5+c)),cols=[...Array(5)].map((_,c)=>[...Array(5)].map((_,r)=>r*5+c));
 const PT={line:["Any line",[...rows,...cols,[0,6,12,18,24],[4,8,12,16,20]]],corners:["Four corners",[[0,4,20,24]]],x:["X shape",[[0,4,6,8,12,16,18,20,24]]],plus:["Plus",[[2,7,10,11,12,13,14,17,22]]],full:["Blackout",[[...Array(25).keys()]]]};
+try{const c=JSON.parse(localStorage.getItem("bn-cp")||"null");if(Array.isArray(c)&&c.length&&c.every(i=>Number.isInteger(i)&&i>=0&&i<25))PT.custom=["Custom",[c]]}catch(e){}
 function safe(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
 function show(id){safe("bn-last",id);try{refreshStart()}catch(e){}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$("#home").hidden=id==="home";scrollTo(0,0)}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
@@ -351,14 +378,26 @@ const endD=e=>{if(dx0===null)return;const d=e.clientX-dx0;dx0=null;setC(ci+(d<-4
 cv.onpointerup=endD;cv.onpointercancel=endD;
 $("#shPick").onchange=e=>{const h=e.target.value.toLowerCase();if(!SH.some(x=>x[1]===h)){SH.push(["Custom",h]);const cu=()=>SH.map((x,i)=>x[0]==="Custom"?i:-1).filter(i=>i>=0);if(cu().length>8)SH.splice(cu()[0],1);safe("bn-sc",JSON.stringify(SH.filter(x=>x[0]==="Custom").map(x=>x[1])))}buildShaker();setC(SH.findIndex(x=>x[1]===h))};
 $("#prv").onclick=()=>setC(ci-1);$("#nxt").onclick=()=>setC(ci+1);
-function resetCalls(){pool=[...Array(75).keys()].map(n=>n+1);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">?</div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
-function drawBoard(){const b=$("#board");b.innerHTML="";L.forEach((l,i)=>{const r=document.createElement("div");r.className="brow";r.innerHTML=`<i style="color:${LC[l]}">${l}</i>`;for(let k=1;k<=15;k++){const n=i*15+k,s=document.createElement("s");s.textContent=n;s.id="b"+n;s.style.setProperty("--hc",LC[l]);if(called.includes(n))s.className="hit";r.appendChild(s)}b.appendChild(r)})}
-function startShake(){if(shaking||busy)return;if(!pool.length){toast("All 75 numbers have been called.");return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">…</div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
+let spat=safe("bn-sp")||"line";if(!PT[spat])spat="line";
+function colsOf(k){const c=new Set();PT[k][1].forEach(p=>p.forEach(i=>c.add(i%5)));return c}
+function poolFor(k){const c=colsOf(k),a=[];for(let n=1;n<=75;n++)if(c.has(Math.floor((n-1)/15)))a.push(n);return a}
+function totalBalls(){return called.length+pool.length}
+$("#spill").onclick=()=>{if(called.length)toast("Pattern is locked. Tap New game to change it.");else show("shaker-setup")};
+function drawSPat(){const el=$("#spt");if(!el)return;
+ patChips(el,spat,k=>{if(called.length)return toast("Tap New game to change the pattern.");spat=k;safe("bn-sp",k);pool=poolFor(k);saveCalls();drawBoard();drawSPat()});
+ el.classList.toggle("lock",called.length>0);
+ const cs=[...colsOf(spat)].sort().map(i=>L[i]),n=poolFor(spat).length;
+ $("#pinfo").textContent=called.length?"Pattern is locked for this game. Tap New game to change it.":`Calls only ${cs.join(", ")} numbers (${n} balls)`;
+ $("#spill").innerHTML=`${pvHtml(spat)}<span>${PT[spat][0]} · ${cs.join(" ")} · ${n} balls</span>`}
+pool=poolFor(spat);
+function resetCalls(){pool=poolFor(spat);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">?</div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
+function drawBoard(){const b=$("#board");b.innerHTML="";L.forEach((l,i)=>{const r=document.createElement("div");r.className="brow"+(colsOf(spat).has(i)?"":" skip");r.innerHTML=`<i style="color:${LC[l]}">${l}</i>`;for(let k=1;k<=15;k++){const n=i*15+k,s=document.createElement("s");s.textContent=n;s.id="b"+n;s.style.setProperty("--hc",LC[l]);if(called.includes(n))s.className="hit";r.appendChild(s)}b.appendChild(r)})}
+function startShake(){if(shaking||busy)return;if(!pool.length){toast(`All ${totalBalls()} numbers have been called.`);return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">…</div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
 function freezeBottle(){const b=$("#bottle"),t=getComputedStyle(b).transform;b.classList.remove("shaking");if(t&&t!=="none"){b.style.animation="none";b.style.transition="none";b.style.transform=t}}
 function stopShake(){if(!shaking)return;shaking=false;clearInterval(rt);freezeBottle();const i=Math.random()*pool.length|0,n=pool.splice(i,1)[0],l=L[Math.floor((n-1)/15)];called.unshift(n);
  reveal(n,l,()=>{
  saveCalls();[784,1175,1568].forEach((f,k)=>tone(f,k*.09,.6,.16,"triangle"));
- $("#hint").textContent=`${l}-${n}  ·  ${called.length} of 75 called`;
+ $("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;
  $("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini" style="background:${LC[q]}">${q}<br>${x}</div>`}).join("");
  const s=$("#b"+n);if(s)s.className="hit";
  if(voiceOn)say(n)})}
@@ -387,7 +426,17 @@ function makeCard(){cards=[];for(let k=0;k<nCards;k++)cards.push(freshCard());sa
 function setCount(n){n=Math.max(1,Math.min(MAXC,n|0));nCards=n;while(cards.length<n)cards.push(freshCard());cards.length=n;drawCount();renderCard($("#prevCard"),false);savePlayer()}
 function drawCount(){const el=$("#nc");el.innerHTML="";for(let k=1;k<=MAXC;k++){const b=document.createElement("button");b.className="chip"+(k===nCards?" on":"");b.textContent=k;b.setAttribute("aria-label",k+(k===1?" card":" cards"));b.onclick=()=>setCount(k);el.appendChild(b)}}
 function pvHtml(k){const s=new Set(PT[k][1][0]);return `<span class="pv">${[...Array(25).keys()].map(i=>`<u class="${k==="line"?(i<5?"t":""):s.has(i)?"t":""}"></u>`).join("")}</span>`}
-function drawPat(){const el=$("#pt");el.innerHTML="";Object.keys(PT).forEach(k=>{const b=document.createElement("button");b.className="chip"+(k===pat?" on":"");b.innerHTML=PT[k][0]+pvHtml(k);b.onclick=()=>{pat=k;drawPat();renderCard($("#prevCard"),false);savePlayer()};el.appendChild(b)})}
+function patChips(el,cur,pick){el.innerHTML="";
+ Object.keys(PT).forEach(k=>{const b=document.createElement("button");b.className="chip"+(k===cur?" on":"");b.innerHTML=PT[k][0]+pvHtml(k);b.onclick=()=>pick(k);el.appendChild(b)});
+ const c=document.createElement("button");c.className="chip";c.textContent=PT.custom?"✎ Edit custom":"+ Custom pattern";c.onclick=()=>openPE(()=>pick("custom"));el.appendChild(c)}
+let peCells=new Set(),peDone=null;
+function openPE(done){peDone=done;peCells=new Set(PT.custom?PT.custom[1][0]:[]);drawPE();$("#pe").classList.add("on")}
+function drawPE(){const g=$("#pgrid");g.innerHTML=L.map(l=>`<div class="ph" style="color:${LC[l]}">${l}</div>`).join("")+[...Array(25).keys()].map(i=>`<button type="button" data-i="${i}" class="${peCells.has(i)?"on":""}" aria-pressed="${peCells.has(i)}" aria-label="${L[i%5]} row ${Math.floor(i/5)+1}">${i===12?"★":""}</button>`).join("");g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;peCells.has(i)?peCells.delete(i):peCells.add(i);drawPE()})}
+$("#peClear").onclick=()=>{peCells=new Set();drawPE()};
+$("#peCancel").onclick=()=>$("#pe").classList.remove("on");
+$("#peSave").onclick=()=>{const c=[...peCells].sort((a,b)=>a-b);if(!c.some(i=>i!==12))return toast("Tap at least one square besides the star.");PT.custom=["Custom",[c]];safe("bn-cp",JSON.stringify(c));$("#pe").classList.remove("on");if(peDone)peDone()};
+function pname(k){return k==="custom"?"your custom pattern":PT[k][0].toLowerCase()}
+function drawPat(){patChips($("#pt"),pat,k=>{pat=k;drawPat();renderCard($("#prevCard"),false);savePlayer()})}
 function cardHtml(k,live){const C=cards[k],card=C.n,marks=C.m,t=new Set(PT[pat][1].flat());return `<div class="card" style="--c1:${cardC[1]};--c2:${cardC[2]};--dab:${cardC[2]}"><div class="hd">${L.map(l=>`<b>${l}</b>`).join("")}</div><div class="grid">${card.map((n,i)=>`<button class="cell${marks.has(i)?" mk":""}${t.size<25&&PT[pat][1].length===1&&t.has(i)&&!live?" tgt":""}" data-k="${k}" data-i="${i}" aria-label="${i===12?"Free space":L[i%5]+" "+n}" aria-pressed="${marks.has(i)}" ${live?"":"disabled"}><span>${n||`<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>`}</span><svg class="pen" viewBox="0 0 50 50"><path pathLength="1" d="M10 24 C10 10 36 6 42 20 C47 34 30 45 17 40 C6 36 5 22 16 13"/></svg></button>`).join("")}</div><div class="ft"><span>BINGUHAN${cards.length>1?` · CARD ${k+1} OF ${cards.length}`:""}</span><span>NO. ${C.id}</span></div></div>`}
 function cardDone(k){return PT[pat][1].some(p=>p.every(i=>cards[k].m.has(i)))}
 function syncTabs(el){const a=el._a||0;el.querySelectorAll(".ctab").forEach((t,k)=>{t.classList.toggle("on",k===a);t.classList.toggle("done",!!el._live&&cardDone(k));t.setAttribute("aria-selected",k===a)})}
@@ -403,25 +452,27 @@ function renderCard(el,live){
   if(el._a&&pg.clientWidth)pg.scrollLeft=el._a*pg.clientWidth;
   syncTabs(el);
  }
- if(live)el.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const i=+c.dataset.i,marks=cards[+c.dataset.k].m;if(i===12)return;if(marks.has(i)){marks.delete(i);c.classList.remove("mk")}else{marks.add(i);c.classList.add("mk");scribble();try{navigator.vibrate(15)}catch(e){}}c.setAttribute("aria-pressed",marks.has(i));syncTabs(el);savePlayer()})}
+ if(live)el.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const i=+c.dataset.i,marks=cards[+c.dataset.k].m;if(i===12)return;if(marks.has(i)){marks.delete(i);c.classList.remove("mk")}else{marks.add(i);c.classList.add("mk");scribble();try{navigator.vibrate(15)}catch(e){}}c.setAttribute("aria-pressed",marks.has(i));syncTabs(el);savePlayer();autoBingo(+c.dataset.k)})}
 cardSw();
 function cardSw(){drawSwatches($("#cc"),CD,cardC[1],x=>{cardC=x;renderCard($("#prevCard"),false);savePlayer()},addCardColor)}
 function addCardColor(h){let x=CD.find(c=>c[1]===h);if(!x){x=["Custom",h,darker(h)];CD.push(x);const cu=CD.filter(c=>c[0]==="Custom");if(cu.length>8)CD.splice(CD.indexOf(cu[0]),1);safe("bn-cc",JSON.stringify(CD.filter(c=>c[0]==="Custom").map(c=>c[1])))}cardC=x;cardSw();renderCard($("#prevCard"),false);savePlayer()}
 makeCard();drawCount();drawPat();renderCard($("#prevCard"),false);
 $("#shuf").onclick=()=>{makeCard();renderCard($("#prevCard"),false)};
 function playHint(){$("#phint").textContent=`Pattern: ${PT[pat][0]}. Tap a number when it’s called.${cards.length>1?` Playing ${cards.length} cards.`:""}`}
-$("#lock").onclick=()=>{cards.forEach(C=>C.m=new Set([12]));playing=true;savePlayer();$("#playCard")._a=0;renderCard($("#playCard"),true);playHint();show("play")};
+$("#lock").onclick=()=>{cards.forEach(C=>{C.m=new Set([12]);C.won=false});playing=true;savePlayer();$("#playCard")._a=0;renderCard($("#playCard"),true);playHint();show("play")};
 function won(){for(let k=0;k<cards.length;k++){if(PT[pat][1].find(s=>s.every(i=>cards[k].m.has(i))))return k+1}return 0}
-$("#bingoBtn").onclick=()=>{const w=won();if(w){$("#winTxt").textContent=`You completed ${PT[pat][0].toLowerCase()}${cards.length>1?` on card ${w}`:""}.`;$("#win").classList.add("on");[523,659,784,1047].forEach((f,k)=>tone(f,k*.12,.6,.25,"triangle"));confetti()}else toast("Not yet. Keep marking until the "+PT[pat][0].toLowerCase()+" pattern is complete.")};
+function celebrate(w){$("#winTxt").textContent=`You completed ${pname(pat)}${cards.length>1?` on card ${w}`:""}.`;$("#win").classList.add("on");[523,659,784,1047].forEach((f,k)=>tone(f,k*.12,.6,.25,"triangle"));confetti()}
+function autoBingo(k){const d=cardDone(k);if(d&&!cards[k].won){cards[k].won=true;celebrate(k+1)}else if(!d)cards[k].won=false}
+$("#bingoBtn").onclick=()=>{const w=won();if(w)celebrate(w);else toast("Not yet. Keep marking until "+pname(pat)+" is complete.")};
 $("#winOk").onclick=()=>$("#win").classList.remove("on");
 $("#newCard").onclick=()=>{playing=false;makeCard();renderCard($("#prevCard"),false);show("player-setup")};
 function confetti(){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#ff6a3d","#facc15","#ec4899","#8b5cf6","#3b82f6","#16a34a"],P=[...Array(120)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,r:Math.random()*6,s:5+Math.random()*7,c:cols[Math.random()*6|0]}));let f=0;(function a(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<220)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})()}
 let cReady=false;
-function saveCalls(){if(cReady)safe("bn-calls",JSON.stringify({pool,called}))}
+function saveCalls(){if(cReady)safe("bn-calls",JSON.stringify({pool,called,sp:spat}))}
 function savePlayer(){if(pReady)safe("bn-player",JSON.stringify({c:cardC[1],pat,cards:cards.map(C=>({card:C.n,marks:[...C.m],cid:C.id})),playing}))}
-function refreshStart(){$("#startShake").textContent=called.length?`Resume game (${called.length} of 75 called)`:"Start calling"}
-function loadCalls(){try{const s=JSON.parse(safe("bn-calls")||"null"),ok=x=>Array.isArray(x)&&x.every(v=>Number.isInteger(v)&&v>=1&&v<=75);if(s&&ok(s.called)&&ok(s.pool)&&s.called.length&&s.called.length+s.pool.length===75){called=s.called;pool=s.pool;drawBoard();const n=called[0],l=L[Math.floor((n-1)/15)],b=$("#ball");b.className="ball";b.style.setProperty("--bc",LC[l]);b.innerHTML=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;$("#hint").textContent=`${l}-${n}  ·  ${called.length} of 75 called`;$("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini" style="background:${LC[q]}">${q}<br>${x}</div>`}).join("")}}catch(e){}cReady=true;refreshStart()}
-function loadPlayer(){try{const s=JSON.parse(safe("bn-player")||"null");if(s&&PT[s.pat]){let list=Array.isArray(s.cards)?s.cards:(Array.isArray(s.card)?[{card:s.card,marks:s.marks,cid:s.cid}]:[]);list=list.filter(x=>x&&Array.isArray(x.card)&&x.card.length===25).slice(0,MAXC);if(list.length){cardC=CD.find(c=>c[1]===s.c)||cardC;pat=s.pat;cards=list.map(x=>({n:x.card,m:new Set([...(x.marks||[]),12]),id:x.cid||String(Math.random()*9000+1000|0)}));nCards=cards.length;playing=!!s.playing;cardSw();drawCount();drawPat();renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}}}}catch(e){}pReady=true}
+function refreshStart(){try{drawSPat()}catch(e){}$("#startShake").textContent=called.length?`Resume game (${called.length} of ${totalBalls()} called)`:"Start calling"}
+function loadCalls(){try{const s=JSON.parse(safe("bn-calls")||"null"),ok=x=>Array.isArray(x)&&x.every(v=>Number.isInteger(v)&&v>=1&&v<=75);const sp=s&&PT[s.sp]?s.sp:"line";if(s&&ok(s.called)&&ok(s.pool)&&s.called.length&&s.called.length+s.pool.length===poolFor(sp).length){spat=sp;called=s.called;pool=s.pool;drawBoard();const n=called[0],l=L[Math.floor((n-1)/15)],b=$("#ball");b.className="ball";b.style.setProperty("--bc",LC[l]);b.innerHTML=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;$("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;$("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini" style="background:${LC[q]}">${q}<br>${x}</div>`}).join("")}}catch(e){}cReady=true;refreshStart()}
+function loadPlayer(){try{const s=JSON.parse(safe("bn-player")||"null");if(s&&PT[s.pat]){let list=Array.isArray(s.cards)?s.cards:(Array.isArray(s.card)?[{card:s.card,marks:s.marks,cid:s.cid}]:[]);list=list.filter(x=>x&&Array.isArray(x.card)&&x.card.length===25).slice(0,MAXC);if(list.length){cardC=CD.find(c=>c[1]===s.c)||cardC;pat=s.pat;cards=list.map(x=>({n:x.card,m:new Set([...(x.marks||[]),12]),id:x.cid||String(Math.random()*9000+1000|0)}));nCards=cards.length;cards.forEach((C,k)=>C.won=cardDone(k));playing=!!s.playing;cardSw();drawCount();drawPat();renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}}}}catch(e){}pReady=true}
 setC(ci,true);resetCalls();loadCalls();loadPlayer();
 {const last=safe("bn-last");if(last==="play"&&playing){show("play");setTimeout(()=>toast("Your card was restored"),2400)}else if((last==="shaker"||last==="shaker-setup")&&called.length){show("shaker-setup");setTimeout(()=>toast("Your game was restored"),2400)}}
 {const ld=$("#load"),bar=$("#lbar"),t0=Date.now();let p=0;const iv=setInterval(()=>{p=Math.min(p+Math.random()*9+3,92);bar.style.width=p+"%"},120);
