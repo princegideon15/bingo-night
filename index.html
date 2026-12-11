@@ -220,6 +220,69 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .prow .cta,.prow .ghost{margin-top:0;flex:1;width:auto;padding:12px;font-size:16px}
 #v-shaker-setup .chip{padding:7px 12px;font-size:13px}
 #v-shaker-setup .lbl{margin-top:10px}
+/* ===== v6: still shaker, no shadow, chips, auto shake, tap-to-skip ===== */
+.bottle,.bottle svg,.slide svg{filter:none!important}
+.bottle,.slide.act svg{animation:none}
+.bottle.shaking{animation:shk2 .36s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.bottle.shaking{animation:none}}
+/* number chips (shaker colour) */
+.ball,.fb,.mini{--bc:var(--sc,#facc15);--cd:var(--scd,#7a5f00)}
+.ball,.fb{border-radius:50%;box-shadow:none;display:grid;place-items:center;
+ background:repeating-conic-gradient(from -6deg,#fff 0 12deg,var(--bc) 12deg 30deg)}
+.ball{position:relative}
+.ball::before,.fb::before{content:"";position:absolute;inset:11%;border-radius:50%;background:var(--bc);border:2.5px dashed rgba(255,255,255,.9)}
+.ball .disc,.fb .disc,.mini .disc{position:relative;z-index:1;width:60%;height:60%;box-shadow:inset 0 0 0 .025em var(--cd)}
+.ball.idle{--bc:var(--sc,#facc15)}
+.ball.idle .disc .nm{color:var(--cd)}
+.mini{width:50px;height:50px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;position:relative;--s:56px;color:#1b1440;
+ background:repeating-conic-gradient(from -6deg,#fff 0 12deg,var(--bc) 12deg 30deg)}
+.mini::before{content:"";position:absolute;inset:11%;border-radius:50%;background:var(--bc);border:1.5px dashed rgba(255,255,255,.9)}
+.mini .disc .ch{font-size:.17em;font-weight:700;font-family:"Fredoka",sans-serif;line-height:1}
+.mini .disc .nm{font-size:.27em;font-weight:700;font-family:"Fredoka",sans-serif;color:#1b1440;line-height:.95}
+.fs{display:none}
+#fx .sk{position:absolute;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-size:14px;letter-spacing:.04em;opacity:0;transition:opacity .35s;pointer-events:none}
+.recent{gap:6px}
+.brow{align-items:center}
+.brow s{aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:50%}
+.brow s.hit{background:var(--sc,#facc15);color:var(--sci,#1b1440);font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)}
+.autorow{display:flex;gap:8px;align-items:center;margin-top:12px}
+.autorow .vtg{flex:1;min-width:0}
+.autorow .chips{flex:none;flex-wrap:nowrap}
+.autorow .chip{padding:7px 11px;font-size:13px}
+.autorow.off .chips{opacity:.45}
+.vtg.on#autoBtn{border-color:var(--sc,var(--acc));background:color-mix(in srgb,var(--sc,var(--acc)) 30%,transparent)}
+.ppill{cursor:default}
+.ppill .pv{grid-template-columns:repeat(5,8px)}
+.ppill .pv u{width:8px;height:8px}
+
+/* ===== landscape layout for the shaker role ===== */
+.sl,.sr{display:contents}
+@media (orientation:landscape) and (min-width:600px){
+ .is-shaker .app{max-width:1060px;padding:10px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+ .is-shaker .top{margin-bottom:8px}
+ #v-shaker .stage{display:grid;grid-template-columns:minmax(170px,.9fr) minmax(200px,1fr) minmax(320px,1.6fr);grid-template-areas:"bot ball bd" "bot hint aut" "bot pill ctl" "shk rec ctl";column-gap:18px;row-gap:8px;align-items:center;justify-items:center;align-content:start;padding-top:0}
+ #v-shaker .stage::before{display:none}
+ #v-shaker .bottle{grid-area:bot;height:min(230px,38vh);width:auto;aspect-ratio:200/240;margin:0}
+ #v-shaker .ball{grid-area:ball;--s:min(150px,28vh);width:var(--s);height:var(--s);margin:0}
+ #v-shaker .hint{grid-area:hint;margin:0;min-height:0}
+ #v-shaker .spill{grid-area:pill;margin:0}
+ #v-shaker .recent{grid-area:rec;margin:0;min-height:0}
+ #v-shaker .shakebtn{grid-area:shk;margin:0!important;width:100%;padding:14px}
+ #v-shaker .autorow{grid-area:aut;margin:0;width:100%}
+ #v-shaker .ctl{grid-area:ctl;margin:0!important;width:100%}
+ #v-shaker .bd{grid-area:bd;margin:0!important;width:100%}
+ #v-shaker-setup.on{min-height:0}
+ #v-shaker-setup>.glass{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-content:start}
+ #v-shaker-setup h2{grid-column:1/-1;margin-bottom:4px}
+ #v-shaker-setup .sl,#v-shaker-setup .sr{display:flex;flex-direction:column;min-width:0}
+ #v-shaker-setup .slide svg{width:auto;height:min(40vh,230px)}
+ #v-shaker-setup .car{margin-top:0}
+ #v-shaker-setup .sr .cta{margin-top:auto}
+}
+@media (orientation:landscape) and (max-height:480px){
+ .logo{font-size:20px}.lmk{width:28px;height:28px}
+ .is-shaker .ghost{min-height:36px;padding:4px 12px}
+}
 </style>
 </head>
 <body>
@@ -238,9 +301,9 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 
  <section class="view" id="v-shaker-setup">
   <div class="glass"><h2>Choose your shaker</h2>
-   <div class="car"><button class="arr" id="prv" aria-label="Previous color">‹</button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color">›</button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div><div class="lbl">Winning pattern</div><div class="chips" id="spt"></div><div class="pinfo" id="pinfo"></div>
+   <div class="sl"><div class="car"><button class="arr" id="prv" aria-label="Previous color">‹</button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color">›</button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div></div><div class="sr"><div class="lbl">Winning pattern</div><div class="chips" id="spt"></div><div class="pinfo" id="pinfo"></div>
    <div class="opts"><label class="addc" title="Add a custom shaker color"><span class="pl" aria-hidden="true">+</span>Custom color<input type="color" id="shPick" value="#00b4d8" aria-label="Pick a custom shaker color"></label><button class="vtg on" id="vtog" aria-pressed="true"></button></div>
-   <button class="cta" id="startShake">Start calling</button></div>
+   <button class="cta" id="startShake">Start calling</button></div></div>
  </section>
 
  <section class="view" id="v-shaker">
@@ -252,13 +315,14 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
     <ellipse cx="100" cy="10" rx="18" ry="5" fill="#0006"/>
     <text x="100" y="178" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#fff" stroke="#0006" stroke-width="1">BINGO</text>
    </svg>
-   <div class="ball idle" id="ball"><div><div class="nm">?</div></div></div>
+   <div class="ball idle" id="ball"><div class="disc"><div><div class="nm">?</div></div></div></div>
    <div class="hint" id="hint" aria-live="polite">Shake your phone, or hold the button.</div>
    <button class="spill" id="spill" aria-label="Change winning pattern"></button>
    <div class="recent" id="recent"></div>
-   <button class="shakebtn" id="shakeBtn">Hold to shake</button>
-   <div class="glass" style="margin-top:16px;padding:12px"><div class="board" id="board"></div></div>
-   <div style="display:flex;gap:10px;margin-top:12px"><button class="ghost vtg on" id="voice" style="flex:1" aria-pressed="true"></button><button class="ghost" id="repeat" style="flex:1">🔁 Repeat</button><button class="ghost" id="resetCalls" style="flex:1">New game</button></div>
+   <div class="autorow off" id="autorow"><button class="vtg" id="autoBtn" aria-pressed="false" type="button"></button><div class="chips" id="agap" role="group" aria-label="Seconds between calls"></div></div>
+   <button class="shakebtn" id="shakeBtn" style="margin-top:12px">Hold to shake</button>
+   <div class="glass bd" style="margin-top:16px;padding:12px"><div class="board" id="board"></div></div>
+   <div class="ctl" style="display:flex;gap:10px;margin-top:12px"><button class="ghost vtg on" id="voice" style="flex:1" aria-pressed="true"></button><button class="ghost" id="repeat" style="flex:1">🔁 Repeat</button><button class="ghost" id="resetCalls" style="flex:1">New game</button></div>
   </div>
  </section>
 
@@ -274,6 +338,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
  </section>
 
  <section class="view" id="v-play">
+  <div class="spill ppill" id="ppill" aria-label="Winning pattern"></div>
   <div id="playCard" class="stack"></div>
   <div class="hint" id="phint" style="text-align:center"></div>
   <button class="cta" id="bingoBtn">BINGO!</button>
@@ -295,7 +360,7 @@ const rows=[...Array(5)].map((_,r)=>[...Array(5)].map((_,c)=>r*5+c)),cols=[...Ar
 const PT={line:["Any line",[...rows,...cols,[0,6,12,18,24],[4,8,12,16,20]]],corners:["Four corners",[[0,4,20,24]]],x:["X shape",[[0,4,6,8,12,16,18,20,24]]],plus:["Plus",[[2,7,10,11,12,13,14,17,22]]],full:["Blackout",[[...Array(25).keys()]]]};
 try{const c=JSON.parse(localStorage.getItem("bn-cp")||"null");if(Array.isArray(c)&&c.length&&c.every(i=>Number.isInteger(i)&&i>=0&&i<25))PT.custom=["Custom",[c]]}catch(e){}
 function safe(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
-function show(id){safe("bn-last",id);try{refreshStart()}catch(e){}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$("#home").hidden=id==="home";scrollTo(0,0)}
+function show(id){safe("bn-last",id);try{refreshStart()}catch(e){}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));$("#home").hidden=id==="home";document.body.classList.toggle("is-shaker",id==="shaker"||id==="shaker-setup");scrollTo(0,0)}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
 $("#home").onclick=()=>{stopAll();show("home")};
@@ -319,26 +384,35 @@ const s2=nz(.5),f2=a.createBiquadFilter(),g2=a.createGain(),m=a.createOscillator
 let busy=false;
 function thud(v){try{const a=A(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(110,t+.06);g.gain.setValueAtTime(Math.min(.35,v/2200),t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.1);const c=a.createOscillator(),cg=a.createGain();c.type="square";c.frequency.value=2300;cg.gain.setValueAtTime(Math.min(.06,v/9000),t);cg.gain.exponentialRampToValueAtTime(.0001,t+.015);c.connect(cg);cg.connect(a.destination);c.start(t);c.stop(t+.02)}catch(e){}}
 function reveal(n,l,onZoom){busy=true;$("#shakeBtn").disabled=true;const fx=$("#fx"),bt=$("#bottle"),sl=$("#ball"),br=bt.getBoundingClientRect(),sr=sl.getBoundingClientRect(),TH=105*Math.PI/180,mx=br.left+br.width/2+108*Math.sin(TH),my=br.top+br.height/2-108*Math.cos(TH),R=26,fy=sr.bottom-8,W=innerWidth,H=innerHeight,faceHtml=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;
-fx.innerHTML=`<div class="dim"></div><div class="fs"></div><div class="fb" style="--bc:${LC[l]}">${faceHtml}</div>`;fx.className="on";
-const fb=fx.querySelector(".fb"),fs=fx.querySelector(".fs"),dim=fx.querySelector(".dim");fb.style.opacity=0;sl.style.opacity=0;
+fx.innerHTML=`<div class="dim"></div><div class="fs"></div><div class="fb">${faceHtml}</div><div class="sk">Tap anywhere to skip</div>`;fx.className="on hold";
+const fb=fx.querySelector(".fb"),fs=fx.querySelector(".fs"),dim=fx.querySelector(".dim"),sk=fx.querySelector(".sk");fb.style.opacity=0;sl.style.opacity=0;
+let raf=0,tm=[],done=false,zoomed=false;
+const later=(f,ms)=>tm.push(setTimeout(f,ms)),nxt=f=>{raf=requestAnimationFrame(f)};
 const put=(x,y,r,s)=>{fb.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`},shadow=(x,y)=>{const h=Math.max(0,fy-R-y),k=Math.max(.3,1-h/260);fs.style.transform=`translate(${x}px,${fy}px) scale(${k})`;fs.style.opacity=.55*k};
+/* tap anywhere at any moment: jump straight to the finished state */
+function finish(){if(done)return;done=true;cancelAnimationFrame(raf);tm.forEach(clearTimeout);fx.onclick=null;
+ bt.classList.remove("pour");bt.classList.add("back");setTimeout(()=>bt.classList.remove("back"),720);
+ if(!zoomed){zoomed=true;try{navigator.vibrate([30,40,30])}catch(e){}onZoom&&onZoom()}
+ sl.className="ball";sl.style.removeProperty("--bc");sl.innerHTML=faceHtml;sl.style.opacity=1;fx.className="";fx.innerHTML="";busy=false;$("#shakeBtn").disabled=false;
+ if(autoOn)scheduleAuto()}
+fx.onclick=finish;
 void bt.offsetWidth;bt.style.animation="";bt.style.transition="";bt.style.transform="";bt.classList.add("pour");
-setTimeout(()=>{let x=mx,y=my,vx=70+Math.random()*60,vy=-80,rot=0,last=performance.now(),acc=0,rest=false;const sc=R/100,h=1/240;fb.style.opacity=1;
-const fall=now=>{acc+=Math.min(.05,(now-last)/1000);last=now;
+later(()=>{let x=mx,y=my,vx=70+Math.random()*60,vy=-80,rot=0,last=performance.now(),acc=0,rest=false;const sc=R/100,h=1/240;fb.style.opacity=1;
+const fall=now=>{if(done)return;acc+=Math.min(.05,(now-last)/1000);last=now;
 while(acc>=h&&!rest){acc-=h;vy+=1900*h;x+=vx*h;y+=vy*h;rot+=vx/R*h*57.3;
 if(x>W-R){x=W-R;vx=-vx*.6}if(x<R){x=R;vx=-vx*.6}
 if(y>fy-R){y=fy-R;if(Math.abs(vy)>150){thud(Math.abs(vy));vy=-vy*.5;vx*=.8}else vy=0}
 if(vy===0){vx*=Math.pow(.06,h);if(Math.abs(vx)<10)rest=true}}
 put(x,y,rot,sc);shadow(x,y);
-if(rest)return void setTimeout(()=>zoom(x,y,rot),350);
-requestAnimationFrame(fall)};requestAnimationFrame(fall)},500);
-function zoom(x0,y0,r0){bt.classList.remove("pour");bt.classList.add("back");setTimeout(()=>bt.classList.remove("back"),520);try{navigator.vibrate([30,40,30])}catch(e){}onZoom&&onZoom();dim.style.opacity=1;fs.style.opacity=0;
+if(rest)return void later(()=>zoom(x,y,rot),350);
+nxt(fall)};nxt(fall)},500);
+function zoom(x0,y0,r0){if(done)return;bt.classList.remove("pour");bt.classList.add("back");later(()=>bt.classList.remove("back"),520);try{navigator.vibrate([30,40,30])}catch(e){}zoomed=true;onZoom&&onZoom();dim.style.opacity=1;fs.style.opacity=0;
 const sz=Math.min(1.5,Math.min(W,H)*.68/200),s0=R/100,r1=Math.round(r0/360)*360,t0=performance.now();
-const z=now=>{const p=Math.min(1,(now-t0)/1000),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;put(x0+(W/2-x0)*e,y0+(H/2-y0)*e,r0+(r1-r0)*e,s0+(sz-s0)*e);
-if(p<1)requestAnimationFrame(z);else{fx.classList.add("hold");fx.onclick=land;setTimeout(land,1800)}};requestAnimationFrame(z);
-function land(){if(!fx.classList.contains("hold"))return;fx.classList.remove("hold");fx.onclick=null;const q=sl.getBoundingClientRect(),tx=q.left+q.width/2,ty=q.top+q.height/2,t1=performance.now();dim.style.opacity=0;
-const f=now=>{const p=Math.min(1,(now-t1)/700),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;put(W/2+(tx-W/2)*e,H/2+(ty-H/2)*e,r1,sz+(.75-sz)*e);
-if(p<1)requestAnimationFrame(f);else{sl.className="ball";sl.style.setProperty("--bc",LC[l]);sl.innerHTML=faceHtml;sl.style.opacity=1;fx.className="";fx.innerHTML="";busy=false;$("#shakeBtn").disabled=false}};requestAnimationFrame(f)}}}
+const z=now=>{if(done)return;const p=Math.min(1,(now-t0)/1000),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;put(x0+(W/2-x0)*e,y0+(H/2-y0)*e,r0+(r1-r0)*e,s0+(sz-s0)*e);
+if(p<1)nxt(z);else{sk.style.opacity=.8;later(land,1800)}};nxt(z);
+function land(){if(done)return;sk.style.opacity=0;const q=sl.getBoundingClientRect(),tx=q.left+q.width/2,ty=q.top+q.height/2,t1=performance.now();dim.style.opacity=0;
+const f=now=>{if(done)return;const p=Math.min(1,(now-t1)/700),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;put(W/2+(tx-W/2)*e,H/2+(ty-H/2)*e,r1,sz+(.75-sz)*e);
+if(p<1)nxt(f);else finish()};nxt(f)}}}
 let VO=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();VO=v.find(x=>/^en[-_](US|GB|PH|AU)/i.test(x.lang)&&/samantha|google|aria|zira|female/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
@@ -350,10 +424,10 @@ if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();sp
 let shColor=safe("bn-sh")||"#facc15",pool=[],called=[],shaking=false,holding=false,lastShake=0,rt=null,voiceOn=true,motionOK=false;
 function drawSwatches(el,list,cur,fn,plus){el.innerHTML="";list.forEach(x=>{const b=document.createElement("button");b.style.background=x[1];b.setAttribute("aria-label",x[0]);b.title=x[0];if(x[1]===cur)b.className="on";b.onclick=()=>{fn(x);[...el.children].forEach(c=>c.classList.toggle("on",c===b))};el.appendChild(b)});
 if(plus){const l=document.createElement("label");l.className="plus";l.title="Add custom color";l.setAttribute("aria-label","Add custom color");l.innerHTML='<span aria-hidden="true">+</span><input type="color" value="'+(HEX.test(cur)?cur:"#888888")+'">';l.querySelector("input").onchange=e=>plus(e.target.value.toLowerCase());el.appendChild(l)}}
-function applyShColor(){$("#shakeBtn").style.setProperty("--sc",shColor);$("#v-shaker").style.setProperty("--sc",shColor)}
+function inkOf(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?"#1b1440":"#fff"}
+function applyShColor(){$("#shakeBtn").style.setProperty("--sc",shColor);$("#v-shaker").style.setProperty("--sc",shColor);const r=document.documentElement.style;r.setProperty("--sc",shColor);r.setProperty("--scd",darker(shColor));r.setProperty("--sci",inkOf(shColor))}
 function realBottle(i){const id="r"+i,P=BP,st=[...Array(20)].map((_,k)=>{const a=k*Math.PI/10,r=k%2?50:66,q=k%2?19:27;return (100+Math.cos(a)*r).toFixed(1)+","+(178+Math.sin(a)*q).toFixed(1)}).join(" "),bc=[0,3,4,7,9,12,13,16,19,21,24].map(x=>`<rect x="${88+x}" y="37" width="${x%3?1:2}" height="8" fill="#111"/>`).join("");
 return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c${id}"><path d="${P}"/></clipPath><linearGradient id="h${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".3" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient><linearGradient id="v${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><radialGradient id="o${id}"><stop offset="0" stop-color="#000" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><filter id="b${id}"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
-<ellipse cx="100" cy="214" rx="84" ry="9" fill="#000" opacity=".4" filter="url(#b${id})"/>
 <path d="${P}" style="fill:var(--sc)"/>
 <g clip-path="url(#c${id})"><rect width="200" height="240" fill="url(#h${id})"/><rect width="200" height="240" fill="url(#v${id})"/>
 <path d="M14 170C18 142 40 122 70 110" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-linecap="round" fill="none" filter="url(#b${id})"/>
@@ -390,27 +464,40 @@ function drawSPat(){const el=$("#spt");if(!el)return;
  $("#pinfo").textContent=called.length?"Pattern is locked for this game. Tap New game to change it.":`Calls only ${cs.join(", ")} numbers (${n} balls)`;
  $("#spill").innerHTML=`${pvHtml(spat)}<span>${PT[spat][0]} · ${cs.join(" ")} · ${n} balls</span>`}
 pool=poolFor(spat);
-function resetCalls(){pool=poolFor(spat);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">?</div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
+function resetCalls(){pool=poolFor(spat);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">?</div></div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
 function drawBoard(){const b=$("#board");b.innerHTML="";L.forEach((l,i)=>{const r=document.createElement("div");r.className="brow"+(colsOf(spat).has(i)?"":" skip");r.innerHTML=`<i style="color:${LC[l]}">${l}</i>`;for(let k=1;k<=15;k++){const n=i*15+k,s=document.createElement("s");s.textContent=n;s.id="b"+n;s.style.setProperty("--hc",LC[l]);if(called.includes(n))s.className="hit";r.appendChild(s)}b.appendChild(r)})}
-function startShake(){if(shaking||busy)return;if(!pool.length){toast(`All ${totalBalls()} numbers have been called.`);return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div><div class="nm">…</div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
+function startShake(){if(shaking||busy)return;if(!pool.length){toast(`All ${totalBalls()} numbers have been called.`);return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">…</div></div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
 function freezeBottle(){const b=$("#bottle"),t=getComputedStyle(b).transform;b.classList.remove("shaking");if(t&&t!=="none"){b.style.animation="none";b.style.transition="none";b.style.transform=t}}
-function stopShake(){if(!shaking)return;shaking=false;clearInterval(rt);freezeBottle();const i=Math.random()*pool.length|0,n=pool.splice(i,1)[0],l=L[Math.floor((n-1)/15)];called.unshift(n);
+function stopShake(){if(!shaking)return;shaking=false;autoRun=false;clearInterval(rt);freezeBottle();const i=Math.random()*pool.length|0,n=pool.splice(i,1)[0],l=L[Math.floor((n-1)/15)];called.unshift(n);
  reveal(n,l,()=>{
  saveCalls();[784,1175,1568].forEach((f,k)=>tone(f,k*.09,.6,.16,"triangle"));
  $("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;
- $("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini" style="background:${LC[q]}">${q}<br>${x}</div>`}).join("");
+ $("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini"><div class="disc"><div><div class="ch" style="color:${LC[q]}">${q}</div><div class="nm">${x}</div></div></div></div>`}).join("");
  const s=$("#b"+n);if(s)s.className="hit";
  if(voiceOn)say(n)})}
-function stopAll(){shaking=false;holding=false;clearInterval(rt);$("#bottle").classList.remove("shaking")}
+function stopAll(){shaking=false;holding=false;clearInterval(rt);$("#bottle").classList.remove("shaking");setAuto(false,true)}
 let lx=0,ly=0,lz=0;
 function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||!$("#v-shaker").classList.contains("on"))return;const d=Math.abs(g.x-lx)+Math.abs(g.y-ly)+Math.abs(g.z-lz);lx=g.x;ly=g.y;lz=g.z;if(d>22){lastShake=Date.now();startShake()}}
 async function enableMotion(){if(motionOK)return;try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function"){const r=await DeviceMotionEvent.requestPermission();if(r!=="granted")return}window.addEventListener("devicemotion",onMotion);motionOK=true}catch(e){}}
-setInterval(()=>{if(shaking&&!holding&&Date.now()-lastShake>650)stopShake()},120);
+setInterval(()=>{if(shaking&&!holding&&!autoRun&&Date.now()-lastShake>650)stopShake()},120);
 $("#startShake").onclick=async()=>{prime();applyShColor();show("shaker");A();await enableMotion();toast(motionOK&&"ontouchstart" in window?"Shake your phone to call a number":"Hold the button to shake")};
 const sb=$("#shakeBtn");
 sb.addEventListener("pointerdown",e=>{e.preventDefault();holding=true;sb.classList.add("hold");A();prime();startShake()});
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>sb.addEventListener(ev,()=>{if(!holding)return;holding=false;sb.classList.remove("hold");setTimeout(stopShake,200)}));
 sb.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();holding=true;sb.classList.add("hold");A();prime();startShake()}});sb.addEventListener("keyup",e=>{if((e.key===" "||e.key==="Enter")&&holding){holding=false;sb.classList.remove("hold");setTimeout(stopShake,200)}});
+/* ===== auto shake ===== */
+let autoOn=false,autoGap=+safe("bn-ag")||8,at=null,autoRun=false;
+function scheduleAuto(ms){clearTimeout(at);if(!autoOn)return;at=setTimeout(autoShake,ms==null?autoGap*1000:ms)}
+function autoShake(){at=null;if(!autoOn||!$("#v-shaker").classList.contains("on"))return;
+ if(shaking||busy)return scheduleAuto(700);
+ if(!pool.length){setAuto(false);toast(`All ${totalBalls()} numbers have been called.`);return}
+ autoRun=true;startShake();at=setTimeout(()=>{at=null;if(autoRun&&shaking)stopShake()},1600+Math.random()*900)}
+function drawAuto(){const b=$("#autoBtn");b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>Auto shake ${autoOn?"on":"off"}</span>`;b.classList.toggle("on",autoOn);b.setAttribute("aria-pressed",autoOn);$("#autorow").classList.toggle("off",!autoOn);
+ const g=$("#agap");g.innerHTML="";[5,8,12].forEach(v=>{const c=document.createElement("button");c.type="button";c.className="chip"+(v===autoGap?" on":"");c.textContent=v+"s";c.setAttribute("aria-label","Every "+v+" seconds");c.onclick=()=>{autoGap=v;safe("bn-ag",String(v));drawAuto();if(autoOn&&!shaking&&!busy)scheduleAuto()};g.appendChild(c)})}
+function setAuto(v,quiet){autoOn=v;clearTimeout(at);at=null;if(!v)autoRun=false;try{drawAuto()}catch(e){}
+ if(v){prime();A();if(!quiet)toast(`Auto shake on · a new number every ${autoGap}s`);scheduleAuto(600)}else if(!quiet)toast("Auto shake off")}
+$("#autoBtn").onclick=()=>setAuto(!autoOn);
+drawAuto();
 $("#resetCalls").onclick=()=>{stopAll();resetCalls();toast("New game started")};
 function vIcon(v){return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>${v?'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`}
 function setVoice(v){voiceOn=v;["#voice","#vtog"].forEach(q=>{const b=$(q);b.innerHTML=vIcon(v)+"<span>Voice announce</span>";b.classList.toggle("on",v);b.setAttribute("aria-pressed",v)})}
@@ -431,7 +518,14 @@ function patChips(el,cur,pick){el.innerHTML="";
  const c=document.createElement("button");c.className="chip";c.textContent=PT.custom?"✎ Edit custom":"+ Custom pattern";c.onclick=()=>openPE(()=>pick("custom"));el.appendChild(c)}
 let peCells=new Set(),peDone=null;
 function openPE(done){peDone=done;peCells=new Set(PT.custom?PT.custom[1][0]:[]);drawPE();$("#pe").classList.add("on")}
-function drawPE(){const g=$("#pgrid");g.innerHTML=L.map(l=>`<div class="ph" style="color:${LC[l]}">${l}</div>`).join("")+[...Array(25).keys()].map(i=>`<button type="button" data-i="${i}" class="${peCells.has(i)?"on":""}" aria-pressed="${peCells.has(i)}" aria-label="${L[i%5]} row ${Math.floor(i/5)+1}">${i===12?"★":""}</button>`).join("");g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;peCells.has(i)?peCells.delete(i):peCells.add(i);drawPE()})}
+function drawPE(){const g=$("#pgrid");g.innerHTML=L.map(l=>`<div class="ph" style="color:${LC[l]}">${l}</div>`).join("")+[...Array(25).keys()].map(i=>`<button type="button" data-i="${i}" class="${peCells.has(i)?"on":""}" aria-pressed="${peCells.has(i)}" aria-label="${L[i%5]} row ${Math.floor(i/5)+1}">${i===12?"★":""}</button>`).join("");}
+function setPE(b,on){const i=+b.dataset.i;on?peCells.add(i):peCells.delete(i);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+/* tap or swipe across squares: the first square decides whether the swipe marks or clears */
+{const g=$("#pgrid");let mode=null;g.style.touchAction="none";g.style.userSelect="none";g.style.webkitUserSelect="none";
+g.addEventListener("pointerdown",e=>{const b=e.target.closest("button[data-i]");if(!b)return;e.preventDefault();mode=!peCells.has(+b.dataset.i);setPE(b,mode);try{g.setPointerCapture(e.pointerId)}catch(x){}});
+g.addEventListener("pointermove",e=>{if(mode===null)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest("#pgrid button[data-i]");if(b&&peCells.has(+b.dataset.i)!==mode)setPE(b,mode)});
+["pointerup","pointercancel"].forEach(v=>g.addEventListener(v,()=>{mode=null}));
+g.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b&&e.detail===0)setPE(b,!peCells.has(+b.dataset.i))})}
 $("#peClear").onclick=()=>{peCells=new Set();drawPE()};
 $("#peCancel").onclick=()=>$("#pe").classList.remove("on");
 $("#peSave").onclick=()=>{const c=[...peCells].sort((a,b)=>a-b);if(!c.some(i=>i!==12))return toast("Tap at least one square besides the star.");PT.custom=["Custom",[c]];safe("bn-cp",JSON.stringify(c));$("#pe").classList.remove("on");if(peDone)peDone()};
@@ -458,10 +552,28 @@ function cardSw(){drawSwatches($("#cc"),CD,cardC[1],x=>{cardC=x;renderCard($("#p
 function addCardColor(h){let x=CD.find(c=>c[1]===h);if(!x){x=["Custom",h,darker(h)];CD.push(x);const cu=CD.filter(c=>c[0]==="Custom");if(cu.length>8)CD.splice(CD.indexOf(cu[0]),1);safe("bn-cc",JSON.stringify(CD.filter(c=>c[0]==="Custom").map(c=>c[1])))}cardC=x;cardSw();renderCard($("#prevCard"),false);savePlayer()}
 makeCard();drawCount();drawPat();renderCard($("#prevCard"),false);
 $("#shuf").onclick=()=>{makeCard();renderCard($("#prevCard"),false)};
-function playHint(){$("#phint").textContent=`Pattern: ${PT[pat][0]}. Tap a number when it’s called.${cards.length>1?` Playing ${cards.length} cards.`:""}`}
+function playHint(){$("#ppill").innerHTML=`${pvHtml(pat)}<span>Winning pattern: ${PT[pat][0]}</span>`;$("#phint").textContent=`Pattern: ${PT[pat][0]}. Tap a number when it’s called.${cards.length>1?` Playing ${cards.length} cards.`:""}`}
 $("#lock").onclick=()=>{cards.forEach(C=>{C.m=new Set([12]);C.won=false});playing=true;savePlayer();$("#playCard")._a=0;renderCard($("#playCard"),true);playHint();show("play")};
 function won(){for(let k=0;k<cards.length;k++){if(PT[pat][1].find(s=>s.every(i=>cards[k].m.has(i))))return k+1}return 0}
-function celebrate(w){$("#winTxt").textContent=`You completed ${pname(pat)}${cards.length>1?` on card ${w}`:""}.`;$("#win").classList.add("on");[523,659,784,1047].forEach((f,k)=>tone(f,k*.12,.6,.25,"triangle"));confetti()}
+function noiseHit(t,d,type,f,v,q){try{const a=A(),n=Math.max(1,a.sampleRate*d|0),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;const g=a.createGain(),t0=a.currentTime+t;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t0)}catch(e){}}
+function brass(f,t,d,v){try{const a=A(),t0=a.currentTime+t,fl=a.createBiquadFilter(),g=a.createGain();fl.type="lowpass";fl.frequency.setValueAtTime(600,t0);fl.frequency.exponentialRampToValueAtTime(3200,t0+.06);fl.frequency.exponentialRampToValueAtTime(1400,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.03);g.gain.setValueAtTime(v,t0+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t0+d);["sawtooth","square"].forEach((ty,k)=>{const o=a.createOscillator();o.type=ty;o.frequency.value=f*(k?1.005:1);o.connect(fl);o.start(t0);o.stop(t0+d+.02)});fl.connect(g);g.connect(a.destination)}catch(e){}}
+function bingoSfx(){try{const a=A(),t=a.currentTime,w=a.createOscillator(),wg=a.createGain();
+ /* slide-whistle rise */
+ w.type="sine";w.frequency.setValueAtTime(380,t);w.frequency.exponentialRampToValueAtTime(1500,t+.5);wg.gain.setValueAtTime(.0001,t);wg.gain.exponentialRampToValueAtTime(.12,t+.05);wg.gain.exponentialRampToValueAtTime(.0001,t+.55);w.connect(wg);wg.connect(a.destination);w.start(t);w.stop(t+.6);
+ /* drum roll */
+ for(let x=0,gap=.075;x<.65;){noiseHit(x,.05,"bandpass",1800+Math.random()*600,.16+x*.4,.8);x+=gap;gap=Math.max(.03,gap*.93)}
+ /* cymbal crash + kick */
+ noiseHit(.68,1.6,"highpass",5500,.35,.7);noiseHit(.68,.5,"bandpass",9000,.2,.6);tone(90,.68,.22,.4,"sine");
+ /* brass fanfare: ta-ta-ta-TAAA */
+ [[523,.68],[659,.82],[784,.96]].forEach(([f,t0])=>brass(f,t0,.13,.13));
+ brass(1047,1.1,.95,.15);[523,659,784].forEach(f=>brass(f,1.1,.95,.08));
+ /* sparkles */
+ for(let k=0;k<14;k++)tone(1800+Math.random()*3200,1.15+k*.1+Math.random()*.05,.25,.06,"sine");
+ /* applause */
+ for(let k=0;k<46;k++)noiseHit(1+Math.random()*2,.03+Math.random()*.03,"bandpass",1200+Math.random()*2400,.05+Math.random()*.08,.9);
+ /* closing chime */
+ [1047,1319,1568,2093].forEach((f,k)=>tone(f,1.9+k*.08,.9,.07,"triangle"))}catch(e){}}
+function celebrate(w){$("#winTxt").textContent=`You completed ${pname(pat)}${cards.length>1?` on card ${w}`:""}.`;$("#win").classList.add("on");bingoSfx();try{navigator.vibrate([80,40,80,40,220])}catch(e){}confetti()}
 function autoBingo(k){const d=cardDone(k);if(d&&!cards[k].won){cards[k].won=true;celebrate(k+1)}else if(!d)cards[k].won=false}
 $("#bingoBtn").onclick=()=>{const w=won();if(w)celebrate(w);else toast("Not yet. Keep marking until "+pname(pat)+" is complete.")};
 $("#winOk").onclick=()=>$("#win").classList.remove("on");
@@ -471,7 +583,7 @@ let cReady=false;
 function saveCalls(){if(cReady)safe("bn-calls",JSON.stringify({pool,called,sp:spat}))}
 function savePlayer(){if(pReady)safe("bn-player",JSON.stringify({c:cardC[1],pat,cards:cards.map(C=>({card:C.n,marks:[...C.m],cid:C.id})),playing}))}
 function refreshStart(){try{drawSPat()}catch(e){}$("#startShake").textContent=called.length?`Resume game (${called.length} of ${totalBalls()} called)`:"Start calling"}
-function loadCalls(){try{const s=JSON.parse(safe("bn-calls")||"null"),ok=x=>Array.isArray(x)&&x.every(v=>Number.isInteger(v)&&v>=1&&v<=75);const sp=s&&PT[s.sp]?s.sp:"line";if(s&&ok(s.called)&&ok(s.pool)&&s.called.length&&s.called.length+s.pool.length===poolFor(sp).length){spat=sp;called=s.called;pool=s.pool;drawBoard();const n=called[0],l=L[Math.floor((n-1)/15)],b=$("#ball");b.className="ball";b.style.setProperty("--bc",LC[l]);b.innerHTML=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;$("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;$("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini" style="background:${LC[q]}">${q}<br>${x}</div>`}).join("")}}catch(e){}cReady=true;refreshStart()}
+function loadCalls(){try{const s=JSON.parse(safe("bn-calls")||"null"),ok=x=>Array.isArray(x)&&x.every(v=>Number.isInteger(v)&&v>=1&&v<=75);const sp=s&&PT[s.sp]?s.sp:"line";if(s&&ok(s.called)&&ok(s.pool)&&s.called.length&&s.called.length+s.pool.length===poolFor(sp).length){spat=sp;called=s.called;pool=s.pool;drawBoard();const n=called[0],l=L[Math.floor((n-1)/15)],b=$("#ball");b.className="ball";b.style.removeProperty("--bc");b.innerHTML=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;$("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;$("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini"><div class="disc"><div><div class="ch" style="color:${LC[q]}">${q}</div><div class="nm">${x}</div></div></div></div>`}).join("")}}catch(e){}cReady=true;refreshStart()}
 function loadPlayer(){try{const s=JSON.parse(safe("bn-player")||"null");if(s&&PT[s.pat]){let list=Array.isArray(s.cards)?s.cards:(Array.isArray(s.card)?[{card:s.card,marks:s.marks,cid:s.cid}]:[]);list=list.filter(x=>x&&Array.isArray(x.card)&&x.card.length===25).slice(0,MAXC);if(list.length){cardC=CD.find(c=>c[1]===s.c)||cardC;pat=s.pat;cards=list.map(x=>({n:x.card,m:new Set([...(x.marks||[]),12]),id:x.cid||String(Math.random()*9000+1000|0)}));nCards=cards.length;cards.forEach((C,k)=>C.won=cardDone(k));playing=!!s.playing;cardSw();drawCount();drawPat();renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}}}}catch(e){}pReady=true}
 setC(ci,true);resetCalls();loadCalls();loadPlayer();
 {const last=safe("bn-last");if(last==="play"&&playing){show("play");setTimeout(()=>toast("Your card was restored"),2400)}else if((last==="shaker"||last==="shaker-setup")&&called.length){show("shaker-setup");setTimeout(()=>toast("Your game was restored"),2400)}}
