@@ -339,6 +339,12 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .ppill .pv{grid-template-columns:repeat(5,8px)}
 .ppill .pv u{width:8px;height:8px}
 
+/* ===== suspense reveal ===== */
+#v-shaker.pend .ball{cursor:pointer;animation:suspPulse 1.2s ease-in-out infinite}
+@keyframes suspPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.15)}}
+.ball:focus-visible{outline:3px solid var(--sc,#facc15);outline-offset:4px;border-radius:50%}
+.vtg.on#suspBtn{border-color:var(--sc,var(--acc));background:color-mix(in srgb,var(--sc,var(--acc)) 30%,transparent)}
+@media (prefers-reduced-motion:reduce){#v-shaker.pend .ball{animation:none}}
 /* ===== landscape layout for the shaker role ===== */
 .sl,.sr{display:contents}
 @media (orientation:landscape) and (min-width:600px){
@@ -406,6 +412,13 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .mini .disc .nm{font-size:.32em}
 .ball .disc .ch,.fb .disc .ch,.mini .disc .ch,.ball .disc .nm,.fb .disc .nm,.mini .disc .nm,.ball.idle .disc .nm{color:var(--scx,#000)!important}
 .ball .disc .nm,.fb .disc .nm{font-weight:500}
+/* ===== compact pattern chips ===== */
+#spt,#pt{gap:5px}
+#spt .chip,#pt .chip{min-height:32px;padding:4px 9px;font-size:12px;gap:5px;line-height:1.1}
+#spt .chip .pv,#pt .chip .pv{margin-left:3px;grid-template-columns:repeat(5,5px);gap:1px}
+#spt .chip .pv u,#pt .chip .pv u{width:5px;height:5px;border-radius:1px}
+#spt .chip svg,#pt .chip svg{width:13px;height:13px}
+#pinfo{font-size:12px}
 </style>
 </head>
 <body>
@@ -448,7 +461,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
    <div class="autorow off" id="autorow"><button class="vtg" id="autoBtn" aria-pressed="false" type="button"></button><div class="chips" id="agap" role="group" aria-label="Seconds between calls"></div></div>
    <button class="shakebtn" id="shakeBtn" style="margin-top:12px"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2"/><path d="m22 8-2 2 2 2-2 2 2 2"/><rect width="8" height="14" x="8" y="5" rx="1"/></svg><span>Hold to shake</span></button>
    <div class="glass bd" style="margin-top:16px;padding:12px"><div class="board" id="board"></div></div>
-   <div class="ctl" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"><div style="display:flex;gap:10px"><button class="ghost vtg on" id="voice" style="flex:1" aria-pressed="true"></button><button class="ghost" id="repeat" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>Repeat</span></button><button class="ghost" id="resetCalls" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>New game</span></button></div><div style="display:flex;gap:10px"><button class="ghost vtg" id="pauseBtn" style="flex:1" aria-pressed="false"></button><button class="ghost" id="checkBtn" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Check card</span></button></div></div>
+   <div class="ctl" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"><div style="display:flex;gap:10px"><button class="ghost vtg on" id="voice" style="flex:1" aria-pressed="true"></button><button class="ghost" id="repeat" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>Repeat</span></button><button class="ghost" id="resetCalls" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>New game</span></button></div><div style="display:flex;gap:10px"><button class="ghost vtg" id="pauseBtn" style="flex:1" aria-pressed="false"></button><button class="ghost" id="checkBtn" style="flex:1"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Check card</span></button></div><div style="display:flex;gap:10px"><button class="ghost vtg" id="suspBtn" style="flex:1" aria-pressed="false" type="button"></button></div></div>
   </div>
  </section>
 
@@ -599,7 +612,7 @@ const o=a.createOscillator(),og=a.createGain(),lf=a.createOscillator(),lg=a.crea
 const s2=nz(.5),f2=a.createBiquadFilter(),g2=a.createGain(),m=a.createOscillator(),mg=a.createGain(),e=a.createGain();f2.type="bandpass";f2.frequency.value=4800;f2.Q.value=.9;g2.gain.value=.12;m.type="sawtooth";m.frequency.value=22;mg.gain.value=.1;m.connect(mg);mg.connect(g2.gain);e.gain.setValueAtTime(.0001,t+.14);e.gain.linearRampToValueAtTime(1,t+.2);e.gain.setValueAtTime(1,t+.5);e.gain.linearRampToValueAtTime(.0001,t+.64);s2.connect(f2);f2.connect(g2);g2.connect(e);e.connect(a.destination);s2.start(t+.14);m.start(t+.14);m.stop(t+.64)}catch(e){}}
 let busy=false;
 function thud(v){try{const a=A(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(110,t+.06);g.gain.setValueAtTime(Math.min(.35,v/2200),t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.1);const c=a.createOscillator(),cg=a.createGain();c.type="square";c.frequency.value=2300;cg.gain.setValueAtTime(Math.min(.06,v/9000),t);cg.gain.exponentialRampToValueAtTime(.0001,t+.015);c.connect(cg);cg.connect(a.destination);c.start(t);c.stop(t+.02)}catch(e){}}
-function reveal(n,l,onZoom){busy=true;$("#shakeBtn").disabled=true;const fx=$("#fx"),bt=$("#bottle"),sl=$("#ball"),br=bt.getBoundingClientRect(),sr=sl.getBoundingClientRect(),TH=105*Math.PI/180,mx=br.left+br.width/2+108*Math.sin(TH),my=br.top+br.height/2-108*Math.cos(TH),R=26,fy=sr.bottom-8,W=innerWidth,H=innerHeight,faceHtml=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;
+function reveal(n,l,onZoom){busy=true;$("#shakeBtn").disabled=true;const fx=$("#fx"),bt=$("#bottle"),sl=$("#ball"),br=bt.getBoundingClientRect(),sr=sl.getBoundingClientRect(),TH=105*Math.PI/180,mx=br.left+br.width/2+108*Math.sin(TH),my=br.top+br.height/2-108*Math.cos(TH),R=26,fy=sr.bottom-8,W=innerWidth,H=innerHeight,faceHtml=susp?'<div class="disc"><div><div class="nm">?</div></div></div>':`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;
 fx.innerHTML=`<div class="dim"></div><div class="fs"></div><div class="fb">${faceHtml}</div><div class="sk">Tap anywhere to skip</div>`;fx.className="on hold";
 const fb=fx.querySelector(".fb"),fs=fx.querySelector(".fs"),dim=fx.querySelector(".dim"),sk=fx.querySelector(".sk");fb.style.opacity=0;sl.style.opacity=0;
 let raf=0,tm=[],done=false,zoomed=false;
@@ -637,7 +650,7 @@ function say(n,txt){if(!window.speechSynthesis){toast("Voice isn’t supported o
 try{const l=L[Math.floor((n-1)/15)],u=new SpeechSynthesisUtterance(txt||`${l}... ${n}`);u.lang="en-US";u.rate=.9;u.volume=1;if(VO){u.voice=VO;u.lang=VO.lang}u.onerror=e=>{if(e.error&&e.error!=="canceled"&&e.error!=="interrupted")toast("Voice couldn’t play. Check your volume and sound settings.")};
 if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume();setTimeout(()=>speechSynthesis.speak(u),80)}catch(e){toast("Voice isn’t available here")}}
 /* ===== shaker ===== */
-let shColor=safe("bn-sh")||"#facc15",pool=[],called=[],shaking=false,holding=false,lastShake=0,rt=null,voiceOn=true,motionOK=false,paused=false;
+let shColor=safe("bn-sh")||"#facc15",pool=[],called=[],shaking=false,holding=false,lastShake=0,rt=null,voiceOn=true,motionOK=false,paused=false,susp=safe("bn-susp")==="1",pend=null;
 function drawSwatches(el,list,cur,fn,plus){el.innerHTML="";list.forEach(x=>{const b=document.createElement("button");b.style.background=x[1];b.setAttribute("aria-label",x[0]);b.title=x[0];if(x[1]===cur)b.className="on";b.onclick=()=>{fn(x);[...el.children].forEach(c=>c.classList.toggle("on",c===b))};el.appendChild(b)});
 if(plus){const l=document.createElement("label");l.className="plus";l.title="Add custom color";l.setAttribute("aria-label","Add custom color");l.innerHTML='<span aria-hidden="true">+</span><input type="color" value="'+(HEX.test(cur)?cur:"#888888")+'">';l.querySelector("input").onchange=e=>plus(e.target.value.toLowerCase());el.appendChild(l)}}
 function inkOf(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?"#1b1440":"#fff"}
@@ -678,19 +691,34 @@ function drawSPat(){const el=$("#spt");if(!el)return;
  $("#pinfo").textContent=called.length?"Pattern is locked for this game. Tap New game to change it.":`Calls only ${cs.join(", ")} numbers (${n} balls)`;
  $("#spill").innerHTML=`${pvHtml(spat)}<span>${PT[spat][0]} · ${cs.join(" ")} · ${n} balls</span>`}
 pool=poolFor(spat);
-function resetCalls(){pool=poolFor(spat);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">?</div></div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
+function resetCalls(){pend=null;$("#v-shaker").classList.remove("pend");pool=poolFor(spat);called=[];$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">?</div></div></div>';$("#ball").style.removeProperty("--bc");$("#recent").innerHTML="";$("#hint").textContent="Shake your phone, or hold the button.";drawBoard();saveCalls()}
 function drawBoard(){const b=$("#board");b.innerHTML="";L.forEach((l,i)=>{const r=document.createElement("div");r.className="brow"+(colsOf(spat).has(i)?"":" skip");r.innerHTML=`<i style="color:${LC[l]}">${l}</i>`;for(let k=1;k<=15;k++){const n=i*15+k,s=document.createElement("s");s.textContent=n;s.id="b"+n;s.style.setProperty("--hc",LC[l]);if(called.includes(n))s.className="hit";r.appendChild(s)}b.appendChild(r)})}
 var lastPT=0;
-function startShake(){if(paused){if(Date.now()-lastPT>1800){lastPT=Date.now();toast("Calling is paused. Tap Resume calling to continue.")}return}if(shaking||busy)return;if(!pool.length){toast(`All ${totalBalls()} numbers have been called.`);return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">…</div></div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
+function startShake(){if(paused){if(Date.now()-lastPT>1800){lastPT=Date.now();toast("Calling is paused. Tap Resume calling to continue.")}return}if(shaking||busy)return;if(pend){if(Date.now()-lastPT>1800){lastPT=Date.now();toast("Reveal the current number first. Tap the ball.")}return}if(!pool.length){toast(`All ${totalBalls()} numbers have been called.`);return}shaking=true;$("#bottle").classList.add("shaking");$("#ball").className="ball idle";$("#ball").innerHTML='<div class="disc"><div><div class="nm">…</div></div></div>';$("#ball").style.removeProperty("--bc");$("#hint").textContent="Shaking… stop to reveal the number.";rt=setInterval(rattle,55);lastShake=Date.now()}
 function freezeBottle(){const b=$("#bottle"),t=getComputedStyle(b).transform;b.classList.remove("shaking");if(t&&t!=="none"){b.style.animation="none";b.style.transition="none";b.style.transform=t}}
 function stopShake(){if(!shaking)return;shaking=false;autoRun=false;clearInterval(rt);freezeBottle();const i=Math.random()*pool.length|0,n=pool.splice(i,1)[0],l=L[Math.floor((n-1)/15)];called.unshift(n);
  reveal(n,l,()=>{
  saveCalls();[784,1175,1568].forEach((f,k)=>tone(f,k*.09,.6,.16,"triangle"));
+ if(susp){pend={n,l,step:0};$("#v-shaker").classList.add("pend");$("#hint").textContent="Tap the ball to reveal the letter…";return}
+ commitCall(n,l)})}
+function commitCall(n,l){
  $("#hint").textContent=`${l}-${n}  ·  ${called.length} of ${totalBalls()} called`;
  $("#recent").innerHTML=called.slice(1,6).map(x=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini"><div class="disc"><div><div class="ch" style="color:${LC[q]}">${q}</div><div class="nm">${x}</div></div></div></div>`}).join("");
  const s=$("#b"+n);if(s)s.className="hit";
- if(voiceOn)say(n)})}
-function stopAll(){shaking=false;holding=false;clearInterval(rt);$("#bottle").classList.remove("shaking");setAuto(false,true);try{setPaused(false,true)}catch(e){}}
+ if(voiceOn)say(n)}
+/* ===== suspense reveal: letter first, then the number digit by digit ===== */
+function faceStep(){if(!pend)return;const{n,l}=pend,d=String(n),ball=$("#ball");
+ const face=(ch,nm)=>`<div class="disc"><div>${ch?`<div class="ch" style="color:${LC[l]}">${l}</div>`:""}<div class="nm">${nm}</div></div></div>`;
+ ball.className="ball";ball.style.removeProperty("--bc");
+ const last=d.length+1;pend.step++;const k=pend.step;
+ if(k>=last){ball.innerHTML=face(true,d);$("#v-shaker").classList.remove("pend");pend=null;[784,1175,1568].forEach((f,i)=>tone(f,i*.09,.6,.16,"triangle"));try{navigator.vibrate([30,40,30])}catch(e){}commitCall(n,l);return}
+ if(k===1){ball.innerHTML=face(true,d.length>1?"??":"?");$("#hint").textContent="Tap again to reveal the first digit…";tone(660,0,.25,.14,"triangle");if(voiceOn)say(0,l)}
+ else{ball.innerHTML=face(true,d[0]+"?");$("#hint").textContent="Tap again to reveal the last digit…";tone(880,0,.25,.14,"triangle");if(voiceOn)say(0,d[0])}
+ if(d.length===1&&k===1)$("#hint").textContent="Tap again to reveal the number…"}
+{const bl=$("#ball");bl.setAttribute("role","button");bl.tabIndex=0;bl.addEventListener("click",()=>{if(pend&&!busy)faceStep()});bl.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&pend&&!busy){e.preventDefault();faceStep()}})}
+function drawSusp(){const b=$("#suspBtn");b.innerHTML=I2('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',20)+"<span>Suspense reveal</span>";b.classList.toggle("on",susp);b.setAttribute("aria-pressed",susp)}
+function setSusp(v){susp=!!v;safe("bn-susp",v?"1":"0");drawSusp();if(!susp&&pend){const{n,l}=pend;pend=null;$("#v-shaker").classList.remove("pend");$("#ball").innerHTML=`<div class="disc"><div><div class="ch" style="color:${LC[l]}">${l}</div><div class="nm">${n}</div></div></div>`;commitCall(n,l)}toast(susp?"Suspense on · tap the ball to reveal letter, then digits":"Suspense off · numbers show right away")}
+function stopAll(){pend=null;$("#v-shaker").classList.remove("pend");shaking=false;holding=false;clearInterval(rt);$("#bottle").classList.remove("shaking");setAuto(false,true);try{setPaused(false,true)}catch(e){}}
 let lx=0,ly=0,lz=0;
 function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||!$("#v-shaker").classList.contains("on"))return;const d=Math.abs(g.x-lx)+Math.abs(g.y-ly)+Math.abs(g.z-lz);lx=g.x;ly=g.y;lz=g.z;if(d>22){lastShake=Date.now();startShake()}}
 async function enableMotion(){if(motionOK)return;try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function"){const r=await DeviceMotionEvent.requestPermission();if(r!=="granted")return}window.addEventListener("devicemotion",onMotion);motionOK=true}catch(e){}}
@@ -705,7 +733,7 @@ let autoOn=false,autoGap=+safe("bn-ag")||8,at=null,autoRun=false;
 function scheduleAuto(ms){clearTimeout(at);if(!autoOn)return;at=setTimeout(autoShake,ms==null?autoGap*1000:ms)}
 function autoShake(){at=null;if(!autoOn||!$("#v-shaker").classList.contains("on"))return;
  if(paused)return scheduleAuto(700);
- if(shaking||busy)return scheduleAuto(700);
+ if(shaking||busy||pend)return scheduleAuto(700);
  if(!pool.length){setAuto(false);toast(`All ${totalBalls()} numbers have been called.`);return}
  autoRun=true;startShake();at=setTimeout(()=>{at=null;if(autoRun&&shaking)stopShake()},1600+Math.random()*900)}
 function drawAuto(){const b=$("#autoBtn");b.innerHTML=`${ic("timer",22)}<span>Auto shake</span>`;b.classList.toggle("on",autoOn);b.setAttribute("aria-pressed",autoOn);$("#autorow").classList.toggle("off",!autoOn);
@@ -720,16 +748,17 @@ function vIcon(v){return `<svg viewBox="0 0 24 24" width="22" height="22" fill="
 function setVoice(v){voiceOn=v;["#voice","#vtog"].forEach(q=>{const b=$(q);b.innerHTML=vIcon(v)+"<span>Voice announce</span>";b.classList.toggle("on",v);b.setAttribute("aria-pressed",v)})}
 setVoice(true);
 $("#voice").onclick=()=>{setVoice(!voiceOn);prime();if(voiceOn)say(0,"Voice is on")};$("#vtog").onclick=()=>{setVoice(!voiceOn);prime();if(voiceOn)say(0,"Voice is on")};
-$("#repeat").onclick=()=>called.length?say(called[0]):toast("No number called yet");
+$("#repeat").onclick=()=>pend?toast("Reveal the current number first"):called.length?say(called[0]):toast("No number called yet");
 /* ===== pause / resume calling ===== */
 function I2(d,z){return `<svg class="ico" viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`}
-function hintText(){return called.length?`${L[Math.floor((called[0]-1)/15)]}-${called[0]}  ·  ${called.length} of ${totalBalls()} called`:"Shake your phone, or hold the button."}
+function hintText(){return pend?"Tap the ball to reveal…":called.length?`${L[Math.floor((called[0]-1)/15)]}-${called[0]}  ·  ${called.length} of ${totalBalls()} called`:"Shake your phone, or hold the button."}
 function setPaused(v,quiet){paused=!!v;const b=$("#pauseBtn");b.innerHTML=I2(paused?'<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>':'<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>')+`<span>${paused?"Resume calling":"Pause calling"}</span>`;
  b.classList.toggle("on",paused);b.setAttribute("aria-pressed",paused);$("#v-shaker").classList.toggle("paused",paused);
  const sb=$("#shakeBtn");sb.classList.toggle("paused",paused);sb.querySelector("span").textContent=paused?"Paused":"Hold to shake";
  if(paused){try{speechSynthesis.cancel()}catch(e){}if(!quiet)toast("Calling paused")}
  else{if(!shaking&&!busy)$("#hint").textContent=hintText();if(autoOn)scheduleAuto(1500);if(!quiet)toast("Calling resumed")}}
 $("#pauseBtn").onclick=()=>setPaused(!paused);
+$("#suspBtn").onclick=()=>setSusp(!susp);drawSusp();
 setPaused(false,true);
 
 /* ===== check a player's card with the camera ===== */
