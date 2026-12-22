@@ -825,15 +825,15 @@ function parseCard(t){try{const p=String(t).trim().split(".");if(p.length!==5||p
 function samePattern(c){if(c.pk!==spat)return false;if(spat!=="custom")return true;const a=[...(c.cells||[])].sort((x,y)=>x-y).join(),b=[...PT.custom[1][0]].sort((x,y)=>x-y).join();return a===b}
 function checkCard(c){const cs=new Set(called),st=[],bad=[];
  for(let i=0;i<25;i++){if(i===12){st.push(PT[spat][1].some(p=>p.includes(12))?"free ok":"free");continue}const mk=c.m.has(i),cl=cs.has(c.n[i]);st.push(mk&&cl?"ok":mk?"bad":cl?"miss":"none");if(mk&&!cl)bad.push(i)}
- let best=null,done=false;PT[spat][1].forEach(ln=>{if(!ln.some(i=>i!==12))return;const miss=ln.filter(i=>i!==12&&!cs.has(c.n[i]));if(!miss.length&&cs.size)done=true;if(!best||miss.length<best.miss.length)best={ln,miss}});
+ let best=null,done=false;PT[spat][1].forEach(ln=>{if(!ln.some(i=>i!==12))return;const miss=ln.filter(i=>i!==12&&!(cs.has(c.n[i])&&c.m.has(i)));if(!miss.length&&cs.size)done=true;if(!best||miss.length<best.miss.length)best={ln,miss}});
  const unm=best?best.ln.filter(i=>i!==12&&!c.m.has(i)&&cs.has(c.n[i])).length:0;
  return{st,bad,done,best,unm,status:bad.length?"bad":done?"valid":"none"}}
 function lab(c,i){return `${L[i%5]}-${c.n[i]}`}
 function showResult(c){const r=checkCard(c),cam=$("#scCam"),res=$("#scRes");cam.hidden=true;res.hidden=false;scValid=r.status==="valid";if(scValid){try{bingoSfx();confetti();navigator.vibrate([80,40,80,40,220])}catch(e){}}
  const same=samePattern(c),pn=PT[spat][0].toLowerCase();let cls,ttl,sub,ico;
- if(r.status==="valid"){cls="ok";ttl="Valid BINGO!";sub=`The ${spat==="custom"?"custom pattern":pn} is complete and every marked number was called.`+(r.unm?` (${r.unm} pattern number${r.unm>1?"s":""} not marked yet, but all were called.)`:"");ico='<path d="m5 12 5 5 9-10"/>'}
+ if(r.status==="valid"){cls="ok";ttl="Valid BINGO!";sub=`The ${spat==="custom"?"custom pattern":pn} is complete and every marked number was called.`+"";ico='<path d="m5 12 5 5 9-10"/>'}
  else if(r.status==="bad"){cls="bad";ttl="Not valid";sub=`${r.bad.length} marked number${r.bad.length>1?"s have":" has"} not been called: ${r.bad.slice(0,8).map(i=>lab(c,i)).join(", ")}${r.bad.length>8?"…":""}.`;ico='<path d="M6 6l12 12M18 6 6 18"/>'}
- else{cls="none";ttl="No BINGO yet";const m=r.best?r.best.miss:[];sub=`Still needs ${m.length} more call${m.length>1?"s":""} for the closest line${m.length&&m.length<=6?": "+m.map(i=>lab(c,i)).join(", "):""}.`;ico='<path d="M12 8v5M12 17h.01"/>'}
+ else{cls="none";ttl="No BINGO yet";const m=r.best?r.best.miss:[];sub=`Still needs ${m.length} more called and marked number${m.length>1?"s":""} for the closest line${m.length&&m.length<=6?": "+m.map(i=>lab(c,i)).join(", "):""}.`;ico='<path d="M12 8v5M12 17h.01"/>'}
  const ln=new Set(r.best?r.best.ln:[]);
  res.innerHTML=`<div class="rbn ${cls}" role="status"><div class="ri">${I2(ico,22)}</div><div><b>${ttl}</b><span>${sub}</span></div></div>
  <div class="rg" aria-label="Scanned card">${L.map(l=>`<div class="h" style="color:${LC[l]}">${l}</div>`).join("")}${r.st.map((s,i)=>`<div class="c ${s}${ln.has(i)?" ln":""}" aria-label="${i===12?"Free space":lab(c,i)+(s==="ok"?", marked and called":s==="bad"?", marked but not called":s==="miss"?", called but not marked":", not called")}">${i===12?"★":s==="bad"?c.n[i]+" ✕":c.n[i]}</div>`).join("")}</div>
@@ -1093,14 +1093,27 @@ function persist(){
 }
 addEventListener("pagehide",persist);
 function leave(){res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo").forEach(e=>e.remove())}
-const _show=show;show=id=>{if(id==="home")leave();_show(id)};
+const LEFT="bn-left",left=()=>{try{return JSON.parse(sessionStorage.getItem(LEFT))||{}}catch(e){return{}}};
+const setLeft=(r,v)=>{const o=left();if(v)o[r]=v;else delete o[r];try{sessionStorage.setItem(LEFT,JSON.stringify(o))}catch(e){}};
+const _show=show;show=id=>{if(id==="home"){
+ if(mode==="host"&&pin)setLeft("host",{role:"host",pin,cardsN,game,view:"shaker"});
+ else if(mode==="join"&&S)setLeft("join",{role:"join",pin,nick,game:S.game,playing});
+ leave()}_show(id)};
 
+function resume(shaker,old){
+ close();leave();
+ if(shaker){if(old)return host(old);A();enableMotion();applyShColor();return show("shaker")}
+ if(old)join(old);
+ if(!old||old.playing){playing=true;renderCard($("#playCard"),true);playHint();show("play")}
+}
 function choose(shaker){
+ const role=shaker?"host":"join",old=left()[role],active=old||(shaker?called.length>0:playing);
  const f=`<button class="cta sec" id="mF">${icon("users")}Face to face</button>`,r=`<button class="cta" id="mR">${icon(shaker?"add":"join")}${shaker?"Create room":"Join room"}</button>`;
- modal(`<h3>${shaker?"How will you host?":"How will you play?"}</h3><p>${shaker?"A room sends your pattern and card count to players.":"Join a room with the shaker’s PIN, or set up yourself."}</p>${shaker?f+r:r+f}<button class="ghost" id="mX">${icon("x")}Cancel</button>`);
+ modal(`<h3>${shaker?"How will you host?":"How will you play?"}</h3><p>${shaker?"A room sends your pattern and card count to players.":"Join a room with the shaker’s PIN, or set up yourself."}</p>${active?`<button class="cta" id="mG">${I2('<polygon points="6 3 20 12 6 21 6 3"/>')}Resume game${old?" (room "+old.pin+")":""}</button>`:""}${shaker?f+r:r+f}<button class="ghost" id="mX">${icon("x")}Cancel</button>`);
  $("#mX").onclick=close;
- $("#mF").onclick=()=>{close();leave();show(shaker?"shaker-setup":"player-setup")};
- $("#mR").onclick=()=>shaker?host():joinForm();
+ if(active)$("#mG").onclick=()=>resume(shaker,old);
+ $("#mF").onclick=()=>{setLeft(role);close();leave();show(shaker?"shaker-setup":"player-setup")};
+ $("#mR").onclick=()=>{setLeft(role);shaker?host():joinForm()};
 }
 for(const [sel,sh] of [["shaker-setup",true],["player-setup",false]])$(`.role[data-go=${sel}]`).onclick=()=>choose(sh);
 
@@ -1135,7 +1148,7 @@ function draw(){
  const pill=(need,t)=>`<span class="pill ${need===0?"win":need===1?"near":""}">${t||(need?need+" to go":"BINGO!")}</span>`;
  const html=list.map(p=>{
   let best=25;
-  const cards=p.cards.map((c,k)=>{const need=Math.min(...PT[spat][1].map(l=>l.filter(i=>i!==12&&!cs.has(c.n[i])).length));best=Math.min(best,need);
+  const cards=p.cards.map((c,k)=>{const need=Math.min(...PT[spat][1].map(l=>l.filter(i=>i!==12&&!(cs.has(c.n[i])&&c.m.includes(i))).length));best=Math.min(best,need);
    const hit=c.n.filter((n,i)=>i!==12&&cs.has(n)).length;
    return `<div class="rcard"><h4>Card ${k+1}</h4><span class="pill">${hit} called</span>${pill(need)}<div class="rmini">${c.n.map((n,i)=>`<i class="${i===12?PT[spat][1].some(l=>l.includes(12))?"m":"":cs.has(n)?c.m.includes(i)?"m":"c":""}">${i===12?"★":n}</i>`).join("")}</div></div>`}).join("");
   const n=p.cards.length,st=!p.on?pill(9,"Offline"):!p.playing?pill(9,"Choosing"):pill(best);
