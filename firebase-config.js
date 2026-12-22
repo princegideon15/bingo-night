@@ -4,10 +4,11 @@
    your Firestore security rules are what protect each player's saved progress.
    To turn sign-in off, set window.FIREBASE_CONFIG = null; */
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE-YOUR-API-KEY",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.firebasestorage.app",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+   apiKey: "AIzaSyBU339NMuprzm5vMdpm7OvCRIOGPjxFl98",
+  authDomain: "binguhan-1bc19.firebaseapp.com",
+  projectId: "binguhan-1bc19",
+  storageBucket: "binguhan-1bc19.firebasestorage.app",
+  messagingSenderId: "20540352967",
+  appId: "1:20540352967:web:1fd0e0811a741a00c4d1e2",
+  measurementId: "G-HBD82BVVRW"
 };
