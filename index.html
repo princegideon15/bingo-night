@@ -467,22 +467,23 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 /* face to face: no avatar/name; room mode: show it */
 .mebar{display:none!important}body.joined .mebar{display:flex!important}
 /* called numbers for players in a room */
-.rcalls{margin:0 0 12px;padding:12px 14px}
-.rct{display:flex;align-items:center;gap:14px}
-.rcalls .mini.rbig{width:74px;height:74px;--s:82px;flex:none;margin:0}
+.rstat{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.rstat .rpin{font:700 15px "Fredoka","Outfit",sans-serif;letter-spacing:.18em;padding:4px 10px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}
+.rstat .rpin small{font:600 11px "Outfit",sans-serif;letter-spacing:.1em;color:var(--mute);margin-right:6px}
+.rstat .rst{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.rstat .rst::before{content:"";width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 25%,transparent)}
+.rstat.off .rst::before{background:#f59e0b;box-shadow:0 0 0 3px color-mix(in srgb,#f59e0b 25%,transparent);animation:rblink 1s ease-in-out infinite}
+@keyframes rblink{50%{opacity:.35}}
+#v-player-setup .rstat{justify-content:flex-start;margin:8px 0 0}
+.rcalls{margin:0 0 12px;padding:14px 12px 12px;text-align:center}
+.rcalls .rlbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.rcalls .mini.rbig{width:96px;height:96px;--s:106px;margin:0 auto 4px}
 .rcalls .mini.rbig.pop{animation:rpop .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes rpop{0%{transform:scale(.4) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
-.rcmeta{min-width:0;flex:1}
-.rcmeta b{display:block;font:700 16px "Fredoka","Outfit",sans-serif}
-.rcmeta>span{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}
-.rrec{display:flex;gap:5px}
-.rrec .mini{width:34px;height:34px;--s:38px;margin:0}
-.rcwait{color:var(--mute);font-size:14px;padding:6px 0}
-.rcb{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.rcb summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);min-height:36px}
-.rcb summary::-webkit-details-marker{display:none}
-.rcb summary::after{content:"▾";transition:transform .2s}.rcb[open] summary::after{transform:rotate(180deg)}
-.rcb .board{margin-top:4px}
+@keyframes rpop{0%{transform:scale(.3) rotate(-50deg);opacity:0}100%{transform:none;opacity:1}}
+.rcalls .rcnt{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.rrec{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:0}
+.rrec .mini{width:46px;height:46px;--s:52px;margin:0}
+.rcwait{color:var(--mute);font-size:14px;padding:10px 0 4px}
 </style>
 </head>
 <body>
@@ -1120,7 +1121,7 @@ function persist(){
  else if(mode==="join"&&S)store({role:"join",pin,nick,game:S.game,playing});
 }
 addEventListener("pagehide",persist);
-function leave(){res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo,.rcalls").forEach(e=>e.remove());rcKey=""}
+function leave(){res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo,.rcalls").forEach(e=>e.remove());rcKey="";stKey=""}
 const LEFT="bn-left",left=()=>{try{return JSON.parse(sessionStorage.getItem(LEFT))||{}}catch(e){return{}}};
 const setLeft=(r,v)=>{const o=left();if(v)o[r]=v;else delete o[r];try{sessionStorage.setItem(LEFT,JSON.stringify(o))}catch(e){}};
 const _show=show;show=id=>{if(id==="home"){
@@ -1219,19 +1220,22 @@ function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=D
 function report(){if(conn&&conn.open)conn.send({t:"p",id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
 function redraw(){renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}savePlayer()}
 
-let rcKey="",rcLast=0;
+let rcKey="",rcLast=0,stKey="";
+function drawStat(){if(mode!=="join"||!S)return;
+ if(!$("#v-player-setup .rstat")){const r=document.createElement("div");r.className="rstat";r.setAttribute("role","status");const i=$(".rinfo");if(i)i.after(r)}
+ const on=!!(conn&&conn.open&&Date.now()-seen<8000),k=pin+"|"+on;if(k===stKey&&document.querySelectorAll(".rstat").length&&[...document.querySelectorAll(".rstat")].every(e=>e._k===k))return;stKey=k;
+ document.querySelectorAll(".rstat").forEach(e=>{e._k=k;e.classList.toggle("off",!on);e.innerHTML=`<span class="rpin" aria-label="Room PIN ${pin}"><small>PIN</small>${pin}</span><span class="rst">${on?"Connected":"Reconnecting…"}</span>`})}
 const chipH=(x,cls)=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini${cls||""}"><div class="disc"><div><div class="ch">${q}</div><div class="nm">${x}</div></div></div></div>`};
 function drawCalls(d){
  const c=Array.isArray(d.c)?d.c.filter(n=>Number.isInteger(n)&&n>=1&&n<=75):[],sc=/^#[0-9a-f]{6}$/i.test(d.sc||"")?d.sc:"#facc15";
  let el=$(".rcalls");
- if(!el){el=document.createElement("div");el.className="glass rcalls";el.setAttribute("aria-live","polite");$("#v-play").insertBefore(el,$("#ppill"))}
+ if(!el){el=document.createElement("div");el.className="glass rcalls";el.innerHTML='<div class="rstat" role="status"></div><div class="rbody" aria-live="polite"></div>';$("#v-play").insertBefore(el,$("#ppill"))}
+ const body=el.querySelector(".rbody");
  const k=sc+"|"+c.join(",");if(k===rcKey)return;
  const fresh=c.length>0&&c.length>rcLast&&rcKey!=="";rcKey=k;rcLast=c.length;
  el.style.setProperty("--sc",sc);el.style.setProperty("--c",sc);el.style.setProperty("--scd",darker(sc));el.style.setProperty("--scx",inkOf(sc)==="#fff"?"#ffffff":"#000000");
- const wasOpen=!!el.querySelector(".rcb[open]"),cs=new Set(c);
- const board=L.map((l,i)=>`<div class="brow"><i style="color:${LC[l]}">${l}</i>${[...Array(15)].map((_,k)=>{const n=i*15+k+1;return `<s class="${cs.has(n)?"hit":""}" style="--hc:${LC[l]}">${n}</s>`}).join("")}</div>`).join("");
- el.innerHTML=(c.length?`<div class="rct">${chipH(c[0]," rbig"+(fresh?" pop":""))}<div class="rcmeta"><b>Last call: ${L[Math.floor((c[0]-1)/15)]}-${c[0]}</b><span>${c.length} of 75 called</span><div class="rrec">${c.slice(1,5).map(x=>chipH(x)).join("")}</div></div></div>`:`<div class="rcwait">Waiting for the shaker’s first number…</div>`)+
-  `<details class="rcb"${wasOpen?" open":""}><summary>All called numbers</summary><div class="board">${board}</div></details>`;
+ const q=c.length?L[Math.floor((c[0]-1)/15)]:"";
+ body.innerHTML=c.length?`<div class="rlbl">Now calling</div>${chipH(c[0]," rbig"+(fresh?" pop":""))}<div class="rcnt">${q}-${c[0]} · ${c.length} of 75 called</div><div class="rrec" aria-label="Recent calls">${c.slice(1,6).map(x=>chipH(x)).join("")}</div>`:`<div class="rlbl">Now calling</div><div class="rcwait">Waiting for the shaker’s first number…</div>`;
  if(fresh){try{tone(880,0,.12,.12,"triangle");tone(1320,.08,.16,.08,"sine")}catch(e){}try{navigator.vibrate(30)}catch(e){}}
 }
 function apply(d){
@@ -1243,7 +1247,7 @@ function apply(d){
  if(first){close();playing=!!(old&&old.playing);document.body.classList.add("joined");
   const i=document.createElement("p");i.className="pinfo rinfo";$("#v-player-setup h2").after(i);show(playing?"play":"player-setup")}
  if(k!==key){key=k;if(d.custom)PT.custom=["Custom",[d.custom]];pat=d.pat;if(cards.length!==d.n)setCount(d.n);redraw()}
- drawCalls(d);
+ drawCalls(d);drawStat();
  $(".rinfo").textContent=`Room ${pin}: ${d.n} card${d.n>1?"s":""}, ${PT[d.pat][0].toLowerCase()} pattern (set by the shaker)`;
  if(first){res=null;persist()}
 }
@@ -1272,6 +1276,7 @@ setInterval(()=>{
   players.forEach(p=>{if(p.c.open)p.c.send(s)});if($(".rbox"))draw();
  }else if(mode==="join"){
   if(S&&cards.length!==S.n)setCount(S.n);
+  drawStat();
   report();
   const now=Date.now();
   if((S||res)&&peer.open&&(conn&&conn.open?now-seen>8000:now-dialAt>20000)){toast("Reconnecting to the room…");if(conn)conn.close();dial()}
