@@ -941,8 +941,10 @@ function setAuto(v,quiet){autoOn=v;clearTimeout(at);at=null;if(!v)autoRun=false;
  if(v){prime();A();if(!quiet)toast(`Auto shake on · a new number every ${autoGap}s`);scheduleAuto(600)}else if(!quiet)toast("Auto shake off")}
 $("#autoBtn").onclick=()=>setAuto(!autoOn);
 drawAuto();
-$("#newGameSetup").onclick=()=>askConfirm("Start a new game?","The board and all called numbers will be cleared before you start shaking.","Start new game","Cancel",()=>{stopAll();resetCalls();refreshStart();toast("New game ready")});
-$("#resetCalls").onclick=()=>askConfirm("Start a new game?","The board and all called numbers will be cleared.","Start new game","Cancel",()=>{stopAll();resetCalls();toast("New game started")});
+const ngMsg=b=>{const r=window.roomHostInfo&&roomHostInfo();return b+(r&&r.n?` All ${r.n} player${r.n>1?"s":""} in room ${r.pin} will be disconnected and need to join again with the same PIN.`:"")};
+const ngEnd=()=>{const n=window.roomEndGame?roomEndGame():0;return n?` · ${n} player${n>1?"s":""} disconnected`:""};
+$("#newGameSetup").onclick=()=>askConfirm("Start a new game?",ngMsg("The board and all called numbers will be cleared before you start shaking."),"Start new game","Cancel",()=>{stopAll();resetCalls();refreshStart();toast("New game ready"+ngEnd())});
+$("#resetCalls").onclick=()=>askConfirm("Start a new game?",ngMsg("The board and all called numbers will be cleared."),"Start new game","Cancel",()=>{stopAll();resetCalls();toast("New game started"+ngEnd())});
 function vIcon(v){return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>${v?'<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`}
 function setVoice(v){voiceOn=v;["#voice","#vtog"].forEach(q=>{const b=$(q);b.innerHTML=vIcon(v)+"<span>Voice announce</span>";b.classList.toggle("on",v);b.setAttribute("aria-pressed",v)})}
 setVoice(true);
@@ -990,8 +992,8 @@ function showResult(c){const r=checkCard(c),cam=$("#scCam"),res=$("#scRes");cam.
  <div class="rmeta">Card NO. ${c.id} · ${called.length} number${called.length===1?"":"s"} called${same?"":" · Player used a different pattern, checked against yours"}</div>
  <div class="prow"><button class="ghost" id="scDone"><span>Done</span></button><button class="cta" id="scAgain"><span>Scan another</span></button></div>`;
  $("#scDone").onclick=closeScan;$("#scAgain").onclick=()=>{res.hidden=true;cam.hidden=false;startCam()};
- if(r.status==="valid"){[784,1175,1568,2093].forEach((f,k)=>tone(f,k*.1,.7,.14,"triangle"));try{navigator.vibrate([60,40,60,40,160])}catch(e){}if(voiceOn)say(0,"Bingo confirmed!")}
- else{tone(196,0,.35,.18,"sawtooth");tone(147,.2,.45,.18,"sawtooth");try{navigator.vibrate([200])}catch(e){}if(voiceOn)say(0,r.status==="bad"?"Not valid.":"No bingo yet.")}}
+ if(r.status==="valid"){[784,1175,1568,2093].forEach((f,k)=>tone(f,k*.1,.7,.14,"triangle"));try{navigator.vibrate([60,40,60,40,160])}catch(e){}}
+ else{tone(196,0,.35,.18,"sawtooth");tone(147,.2,.45,.18,"sawtooth");try{navigator.vibrate([200])}catch(e){}}}
 function stopCam(){clearTimeout(scT);scT=0;if(scStream){scStream.getTracks().forEach(t=>t.stop());scStream=null}const v=$("#scVid");if(v)v.srcObject=null}
 function scMsg(t,retry){$("#scMsg").textContent=t;$("#scRetry").hidden=!retry}
 async function startCam(){stopCam();scMsg("Starting camera…");
@@ -1312,6 +1314,7 @@ async function host(old,n=0){
   if(e.type==="unavailable-id"&&(old||!$(".rbox")&&n<30)){if(old)setTimeout(()=>{if(p===peer)host({...old,view:curV},n+1)},3000);else host(null,n+1)}
   else if(!$(".rbox")){leave();toast("Couldn’t create the room. Try again.")}});
  p.on("connection",c=>{c.on("data",d=>{
+  if(endedC.has(c))return;
   if(d&&d.t==="bye"&&typeof d.id==="string"){players.delete(d.id);return}
   if(!d||d.t!=="p"||typeof d.id!=="string"||!Array.isArray(d.cards)||(!players.has(d.id)&&players.size>=50))return;
   const cards=d.cards.slice(0,24).filter(x=>x&&Array.isArray(x.n)&&x.n.length===25&&x.n.every(Number.isInteger)&&Array.isArray(x.m));
@@ -1371,7 +1374,7 @@ async function join(old){
   if(p===peer&&!S&&!res&&!lateAsk){leave();warn(e.type==="peer-unavailable"?"Invalid PIN. No room found with that number.":"Couldn’t connect. Try again.")}});
  setTimeout(()=>{if(p===peer&&!S&&!res&&!lateAsk){leave();warn("Couldn’t connect. Check the PIN, or try the same Wi‑Fi.")}},15000);
 }
-function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",()=>{progStep(3);report()});c.on("data",d=>{if(c===conn)apply(d)})}
+function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",()=>{progStep(3);report()});c.on("data",d=>{if(c!==conn)return;if(d&&d.t==="end")return ended();apply(d)})}
 function report(){if(conn&&conn.open)conn.send({t:"p",id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
 function redraw(){renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}savePlayer()}
 
@@ -1399,6 +1402,10 @@ function drawCalls(d){
  document.querySelectorAll(".rcalls").forEach(el=>{el.style.setProperty("--sc",sc);el.style.setProperty("--c",sc);el.style.setProperty("--scd",darker(sc));el.style.setProperty("--scx",inkOf(sc)==="#fff"?"#ffffff":"#000000");el.querySelector(".rbody").innerHTML=html});
  if(fresh){try{tone(880,0,.12,.12,"triangle");tone(1320,.08,.16,.08,"sine")}catch(e){}try{navigator.vibrate(30)}catch(e){}}
 }
+function ended(){const p=pin;
+ cards.forEach(c=>{c.m=new Set([12]);c.won=false});$("#win").classList.remove("on");playing=false;leave();redraw();show("player-setup");
+ try{navigator.vibrate([60,60,60])}catch(e){}
+ askConfirm("The shaker started a new game",`You were disconnected from room ${p}. Join again with the same PIN to play the new game.`,"Join again","Not now",()=>{joinForm();const box=[...document.querySelectorAll("#md .pins input")];[...p].forEach((d,i)=>{if(box[i])box[i].value=d});setTimeout(()=>{try{$("#jg").focus()}catch(e){}},50)})}
 function apply(d){
  if(!d||d.t!=="s"||!PT[d.pat]&&d.pat!=="custom")return;seen=Date.now();
  const first=!S;
@@ -1435,6 +1442,11 @@ addEventListener("online",repair);
 addEventListener("pagehide",()=>{if(peer)peer.destroy()});
 addEventListener("pageshow",e=>{if(e.persisted)repair()});
 
+/* ---------- room: New game disconnects everyone (shaker) ---------- */
+const endedC=new WeakSet();
+window.roomHostInfo=()=>mode==="host"?{n:players.size,pin}:null;
+window.roomEndGame=()=>{if(mode!=="host"||!players.size)return 0;const n=players.size,m={t:"end",pin},cs=[...players.values()].map(p=>p.c);
+ cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send(m)}catch(e){}});players.clear();pushK="";setTimeout(()=>cs.forEach(c=>{try{c.close()}catch(e){}}),500);return n};
 /* ---------- room: winners and end of game (shaker) ---------- */
 let wins=[],winSeen=new Set(),winGame=-1,allDone=false;
 function stateMsg(){return{t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:(busy?called.slice(1):called).slice(0,75),sc:shColor,tot:totalBalls(),w:wins.map(w=>w.name),ps:!!paused,pz:prizeText()?{k:prize.k,v:prize.v}:null,done:!pool.length&&called.length>0&&!busy}}
