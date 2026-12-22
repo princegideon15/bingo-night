@@ -463,7 +463,27 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 </style>
 <style>.rg .c.free.ok{background:#16a34a;border-color:#16a34a;color:#fff}</style>
 <style>.toast{z-index:80}#je{display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#dc2626;color:#fff;font-weight:600;text-align:center}#je:not(:empty){display:block}#md.bad .pins input{border-color:#dc2626}</style>
-<style>.mebar{display:flex;align-items:center;gap:12px;margin:10px 0}.mebar label{flex:1;font-size:12px;color:var(--mute)}.mebar input{display:block;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 16px "Outfit",sans-serif}.rav{font-size:22px}.rav[data-me]{display:inline-grid;width:56px;height:56px;font-size:30px}</style>
+<style>.mebar{display:flex;align-items:center;gap:12px;margin:10px 0}.mebar label{flex:1;font-size:12px;color:var(--mute)}.mebar input{display:block;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 16px "Outfit",sans-serif}.rav{font-size:22px}.rav[data-me]{display:inline-grid;width:56px;height:56px;font-size:30px}
+/* face to face: no avatar/name; room mode: show it */
+.mebar{display:none!important}body.joined .mebar{display:flex!important}
+/* called numbers for players in a room */
+.rcalls{margin:0 0 12px;padding:12px 14px}
+.rct{display:flex;align-items:center;gap:14px}
+.rcalls .mini.rbig{width:74px;height:74px;--s:82px;flex:none;margin:0}
+.rcalls .mini.rbig.pop{animation:rpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rpop{0%{transform:scale(.4) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+.rcmeta{min-width:0;flex:1}
+.rcmeta b{display:block;font:700 16px "Fredoka","Outfit",sans-serif}
+.rcmeta>span{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}
+.rrec{display:flex;gap:5px}
+.rrec .mini{width:34px;height:34px;--s:38px;margin:0}
+.rcwait{color:var(--mute);font-size:14px;padding:6px 0}
+.rcb{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.rcb summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);min-height:36px}
+.rcb summary::-webkit-details-marker{display:none}
+.rcb summary::after{content:"▾";transition:transform .2s}.rcb[open] summary::after{transform:rotate(180deg)}
+.rcb .board{margin-top:4px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 512 512"><defs><linearGradient id="o2t" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#1e1b6e"/><stop offset=".55" stop-color="#5b2bd9"/><stop offset="1" stop-color="#c026d3"/></linearGradient><linearGradient id="o2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="o2s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".4" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#o2t)"/><rect width="512" height="512" rx="112" fill="url(#o2s)"/><rect width="512" height="512" rx="112" fill="url(#o2g)"/><rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"/><defs><linearGradient id="o2f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/></linearGradient><filter id="o2b"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse cx="270" cy="440" rx="130" ry="20" fill="#000" opacity=".4" filter="url(#o2b)"/><g transform="translate(-14 -14)" fill="none" stroke-width="70" stroke-linejoin="round" stroke-linecap="round"><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(19.00 25.00)" stroke="#7c2d12"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(18.05 23.75)" stroke="#803213"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(17.10 22.50)" stroke="#843613"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(16.15 21.25)" stroke="#883b14"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(15.20 20.00)" stroke="#8d4014"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(14.25 18.75)" stroke="#914515"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(13.30 17.50)" stroke="#954916"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(12.35 16.25)" stroke="#994e16"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(11.40 15.00)" stroke="#9d5317"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(10.45 13.75)" stroke="#a15817"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(9.50 12.50)" stroke="#a55c18"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(8.55 11.25)" stroke="#a96118"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(7.60 10.00)" stroke="#ae6619"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(6.65 8.75)" stroke="#b26b1a"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(5.70 7.50)" stroke="#b66f1a"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(4.75 6.25)" stroke="#ba741b"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(3.80 5.00)" stroke="#be791b"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(2.85 3.75)" stroke="#c27e1c"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(1.90 2.50)" stroke="#c6821d"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" transform="translate(0.95 1.25)" stroke="#ca871d"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" stroke="url(#o2f)"/><path d="M176 118H262A69 69 0 0 1 262 256H176M176 256H282A69 69 0 0 1 282 394H176V118" stroke="#fff" stroke-opacity=".28" stroke-width="12" transform="translate(-14 -14)"/></g><defs><radialGradient id="bg1" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#f8b9d8"/><stop offset=".42" stop-color="#ec4899"/><stop offset="1" stop-color="#712349"/></radialGradient><radialGradient id="bb1" cx=".72" cy=".82" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="bd1" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dbee"/></radialGradient><filter id="bf1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.61"/></filter><filter id="bs1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5.98"/></filter></defs><ellipse cx="396" cy="172.6" rx="35.9" ry="7.8" fill="#000" opacity=".42" filter="url(#bs1)"/><circle cx="396" cy="128" r="46" fill="url(#bg1)"/><circle cx="396" cy="128" r="46" fill="url(#bb1)"/><ellipse cx="379.4" cy="105.0" rx="13.8" ry="7.8" transform="rotate(-35 379.4 105.0)" fill="#fff" opacity=".85" filter="url(#bf1)"/></symbol></svg>
@@ -1100,7 +1120,7 @@ function persist(){
  else if(mode==="join"&&S)store({role:"join",pin,nick,game:S.game,playing});
 }
 addEventListener("pagehide",persist);
-function leave(){res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo").forEach(e=>e.remove())}
+function leave(){res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo,.rcalls").forEach(e=>e.remove());rcKey=""}
 const LEFT="bn-left",left=()=>{try{return JSON.parse(sessionStorage.getItem(LEFT))||{}}catch(e){return{}}};
 const setLeft=(r,v)=>{const o=left();if(v)o[r]=v;else delete o[r];try{sessionStorage.setItem(LEFT,JSON.stringify(o))}catch(e){}};
 const _show=show;show=id=>{if(id==="home"){
@@ -1198,6 +1218,22 @@ async function join(old){
 function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",report);c.on("data",d=>{if(c===conn)apply(d)})}
 function report(){if(conn&&conn.open)conn.send({t:"p",id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
 function redraw(){renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}savePlayer()}
+
+let rcKey="",rcLast=0;
+const chipH=(x,cls)=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini${cls||""}"><div class="disc"><div><div class="ch">${q}</div><div class="nm">${x}</div></div></div></div>`};
+function drawCalls(d){
+ const c=Array.isArray(d.c)?d.c.filter(n=>Number.isInteger(n)&&n>=1&&n<=75):[],sc=/^#[0-9a-f]{6}$/i.test(d.sc||"")?d.sc:"#facc15";
+ let el=$(".rcalls");
+ if(!el){el=document.createElement("div");el.className="glass rcalls";el.setAttribute("aria-live","polite");$("#v-play").insertBefore(el,$("#ppill"))}
+ const k=sc+"|"+c.join(",");if(k===rcKey)return;
+ const fresh=c.length>0&&c.length>rcLast&&rcKey!=="";rcKey=k;rcLast=c.length;
+ el.style.setProperty("--sc",sc);el.style.setProperty("--c",sc);el.style.setProperty("--scd",darker(sc));el.style.setProperty("--scx",inkOf(sc)==="#fff"?"#ffffff":"#000000");
+ const wasOpen=!!el.querySelector(".rcb[open]"),cs=new Set(c);
+ const board=L.map((l,i)=>`<div class="brow"><i style="color:${LC[l]}">${l}</i>${[...Array(15)].map((_,k)=>{const n=i*15+k+1;return `<s class="${cs.has(n)?"hit":""}" style="--hc:${LC[l]}">${n}</s>`}).join("")}</div>`).join("");
+ el.innerHTML=(c.length?`<div class="rct">${chipH(c[0]," rbig"+(fresh?" pop":""))}<div class="rcmeta"><b>Last call: ${L[Math.floor((c[0]-1)/15)]}-${c[0]}</b><span>${c.length} of 75 called</span><div class="rrec">${c.slice(1,5).map(x=>chipH(x)).join("")}</div></div></div>`:`<div class="rcwait">Waiting for the shaker’s first number…</div>`)+
+  `<details class="rcb"${wasOpen?" open":""}><summary>All called numbers</summary><div class="board">${board}</div></details>`;
+ if(fresh){try{tone(880,0,.12,.12,"triangle");tone(1320,.08,.16,.08,"sine")}catch(e){}try{navigator.vibrate(30)}catch(e){}}
+}
 function apply(d){
  if(!d||d.t!=="s"||!PT[d.pat]&&d.pat!=="custom")return;seen=Date.now();
  const first=!S;
@@ -1207,6 +1243,7 @@ function apply(d){
  if(first){close();playing=!!(old&&old.playing);document.body.classList.add("joined");
   const i=document.createElement("p");i.className="pinfo rinfo";$("#v-player-setup h2").after(i);show(playing?"play":"player-setup")}
  if(k!==key){key=k;if(d.custom)PT.custom=["Custom",[d.custom]];pat=d.pat;if(cards.length!==d.n)setCount(d.n);redraw()}
+ drawCalls(d);
  $(".rinfo").textContent=`Room ${pin}: ${d.n} card${d.n>1?"s":""}, ${PT[d.pat][0].toLowerCase()} pattern (set by the shaker)`;
  if(first){res=null;persist()}
 }
@@ -1231,7 +1268,7 @@ setInterval(()=>{
  persist();
  if(mode==="host"){
   if(had&&!called.length)game++;had=called.length>0;
-  const s={t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game};
+  const s={t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:(busy?called.slice(1):called).slice(0,75),sc:shColor};
   players.forEach(p=>{if(p.c.open)p.c.send(s)});if($(".rbox"))draw();
  }else if(mode==="join"){
   if(S&&cards.length!==S.n)setCount(S.n);
