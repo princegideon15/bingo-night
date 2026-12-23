@@ -1602,6 +1602,66 @@ const saved=load();if(saved)saved.role==="host"?host(saved):join(saved);
 </script>
 <script src="firebase-config.js"></script>
 <script>
+/* ===== Rooms over Firebase Realtime Database =====
+   Lets players join from any network (mobile data, different Wi-Fi). It replaces the direct
+   phone-to-phone link with Firebase relaying each message, and keeps the same PIN, chat and game flow.
+   Turned on automatically when firebase-config.js has a databaseURL; otherwise rooms use the direct link. */
+(()=>{
+const cfg=window.FIREBASE_CONFIG;
+if(!cfg||!cfg.databaseURL||/PASTE|your-project/i.test(String(cfg.apiKey)+String(cfg.databaseURL)))return;
+const FB=window.__BN_FB_BASE||"https://www.gstatic.com/firebasejs/10.14.1/",R="bingo/";
+let dbP=null;
+const DB=()=>dbP||(dbP=Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-database.js")]).then(([A,D])=>{
+ let app;try{app=A.getApp("bn-rooms")}catch(e){app=A.initializeApp(cfg,"bn-rooms")}
+ return{D,db:D.getDatabase(app)}}).catch(e=>{dbP=null;throw e}));
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+class Em{constructor(){this._h={}}on(e,f){(this._h[e]=this._h[e]||[]).push(f);return this}
+ emit(e,...a){(this._h[e]||[]).slice().forEach(f=>{try{f(...a)}catch(x){console.error(x)}})}}
+class Conn extends Em{
+ constructor(peer,remote,cid){super();this.peer=remote;this._p=peer;this.cid=cid;this.open=false;this._off=[];this._closed=false;this.reliable=true}
+ async _start(){let x;try{x=await DB()}catch(e){return this.close()}const{D,db}=x;if(this._closed)return;
+  const mine=D.ref(db,R+"box/"+this.cid+"/"+this._p.id);
+  try{D.onDisconnect(mine).remove()}catch(e){}
+  this._off.push(D.onChildAdded(mine,s=>{const v=s.val();D.remove(s.ref).catch(()=>{});if(!this.open||!v||typeof v.j!=="string")return;
+   let d;try{d=JSON.parse(v.j)}catch(e){return}this.emit("data",d)}));
+  let seen=false;
+  this._off.push(D.onValue(D.ref(db,R+"peers/"+this.peer),s=>{if(s.exists())seen=true;else if(seen)this.close()}));
+  this._off.push(D.onValue(D.ref(db,R+"box/"+this.cid+"/x"),s=>{if(s.val())this.close()}));
+  this.open=true;this.emit("open")}
+ send(d){if(!this.open)return;DB().then(({D,db})=>D.push(D.ref(db,R+"box/"+this.cid+"/"+this.peer),{j:JSON.stringify(d)})).catch(()=>{})}
+ close(){if(this._closed)return;this._closed=true;this.open=false;this._off.forEach(f=>{try{f()}catch(e){}});this._off=[];
+  DB().then(({D,db})=>{D.set(D.ref(db,R+"box/"+this.cid+"/x"),true).catch(()=>{});setTimeout(()=>D.remove(D.ref(db,R+"box/"+this.cid)).catch(()=>{}),4000)}).catch(()=>{});
+  this._p._conns.delete(this);this.emit("close")}
+}
+class FBPeer extends Em{
+ constructor(id){super();if(id&&typeof id==="object")id=undefined;this.id=id||rid();this.open=false;this.destroyed=false;this.disconnected=false;this._conns=new Set();this._off=[];this._init()}
+ _err(type){const e=new Error(type);e.type=type;this.emit("error",e)}
+ async _init(){let x;try{x=await DB()}catch(e){return this._err("network")}const{D,db}=x;if(this.destroyed)return;
+  const me=D.ref(db,R+"peers/"+this.id),inbox=D.ref(db,R+"inbox/"+this.id);
+  try{const s=await D.get(me);if(this.destroyed)return;if(s.exists())return this._err("unavailable-id");
+   await D.onDisconnect(me).remove();await D.onDisconnect(inbox).remove();await D.set(me,{t:D.serverTimestamp()})}
+  catch(e){return this._err("network")}
+  if(this.destroyed){D.remove(me).catch(()=>{});return}
+  this._off.push(D.onChildAdded(inbox,s=>{const v=s.val();D.remove(s.ref).catch(()=>{});if(!v||!v.from||!v.cid||this.destroyed)return;
+   const c=new Conn(this,String(v.from).slice(0,64),String(v.cid).slice(0,64));this._conns.add(c);this.emit("connection",c);c._start()}));
+  let up=false;
+  this._off.push(D.onValue(D.ref(db,".info/connected"),s=>{if(this.destroyed)return;
+   if(s.val()===true){if(up===false&&this.disconnected){D.onDisconnect(me).remove();D.onDisconnect(inbox).remove();D.set(me,{t:D.serverTimestamp()}).catch(()=>{})}up=true;this.disconnected=false}
+   else if(up){up=false;this.disconnected=true;this.emit("disconnected")}}));
+  this.open=true;this.emit("open",this.id)}
+ connect(to){const c=new Conn(this,String(to),rid());this._conns.add(c);
+  DB().then(async({D,db})=>{const s=await D.get(D.ref(db,R+"peers/"+to));
+   if(!s.exists()){this._conns.delete(c);c._closed=true;return this._err("peer-unavailable")}
+   await D.push(D.ref(db,R+"inbox/"+to),{from:this.id,cid:c.cid});c._start()}).catch(()=>this._err("network"));
+  return c}
+ reconnect(){}
+ destroy(){if(this.destroyed)return;this.destroyed=true;this.open=false;[...this._conns].forEach(c=>c.close());this._off.forEach(f=>{try{f()}catch(e){}});this._off=[];
+  DB().then(({D,db})=>{D.remove(D.ref(db,R+"peers/"+this.id)).catch(()=>{});D.remove(D.ref(db,R+"inbox/"+this.id)).catch(()=>{})}).catch(()=>{})}
+}
+window.Peer=FBPeer;window.__BN_ROOMS="firebase";
+})();
+</script>
+<script>
 /* ===== Google sign-in + cloud save (Firebase) =====
    Setup (one time):
    1. console.firebase.google.com → Add project → Add app (Web) → paste the config into firebase-config.js
