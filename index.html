@@ -588,6 +588,11 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .dtx b{font:700 16px "Fredoka","Outfit",sans-serif}
 .dtx span{font-size:13px;color:var(--acc)}
 .dex{flex:none;color:var(--mute)}
+
+/* leave / close room */
+.rleave{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:600 12px "Outfit",sans-serif;cursor:pointer}
+.rleave:hover,.rleave:focus-visible{color:#ef4444;border-color:color-mix(in srgb,#ef4444 55%,var(--line))}
+.rclose{width:100%;margin-top:8px;color:#ef4444}
 </style>
 </head>
 <body>
@@ -941,7 +946,7 @@ function setAuto(v,quiet){autoOn=v;clearTimeout(at);at=null;if(!v)autoRun=false;
  if(v){prime();A();if(!quiet)toast(`Auto shake on · a new number every ${autoGap}s`);scheduleAuto(600)}else if(!quiet)toast("Auto shake off")}
 $("#autoBtn").onclick=()=>setAuto(!autoOn);
 drawAuto();
-const ngMsg=b=>{const r=window.roomHostInfo&&roomHostInfo();return b+(r&&r.n?` All ${r.n} player${r.n>1?"s":""} in room ${r.pin} will be disconnected and need to join again with the same PIN.`:"")};
+const ngMsg=b=>{const r=window.roomHostInfo&&roomHostInfo();return b+(r&&r.n?` ${r.n>1?`All ${r.n} players`:"The player"} in room ${r.pin} will be disconnected and need to join again with the same PIN.`:"")};
 const ngEnd=()=>{const n=window.roomEndGame?roomEndGame():0;return n?` · ${n} player${n>1?"s":""} disconnected`:""};
 $("#newGameSetup").onclick=()=>askConfirm("Start a new game?",ngMsg("The board and all called numbers will be cleared before you start shaking."),"Start new game","Cancel",()=>{stopAll();resetCalls();refreshStart();toast("New game ready"+ngEnd())});
 $("#resetCalls").onclick=()=>askConfirm("Start a new game?",ngMsg("The board and all called numbers will be cleared."),"Start new game","Cancel",()=>{stopAll();resetCalls();toast("New game started"+ngEnd())});
@@ -1323,8 +1328,8 @@ async function host(old,n=0){
 function mount(){
  for(const [sel,before] of [["#v-shaker-setup .sr","#startShake"],["#v-shaker",null]]){
   const b=document.createElement("div");b.className="glass rbox";
-  b.innerHTML=`<div class="rhead" style="justify-content:center;margin-top:0">Room PIN</div><div class="pins" aria-label="Room PIN ${pin}">${[...pin].map(d=>`<span>${d}</span>`).join("")}</div><p class="pinfo">Players tap “I’ll play”, then “Join room” and enter this PIN.</p><button class="ghost rq" type="button">${icon("qr")}Show invite QR code</button>${before?'<div class="lbl">Cards per player</div><div class="chips rn"></div>':""}<div class="rhead">Players<span class="rc" role="status"></span></div><div class="rl"></div>`;
-  b.querySelector(".rq").onclick=openInv;
+  b.innerHTML=`<div class="rhead" style="justify-content:center;margin-top:0">Room PIN</div><div class="pins" aria-label="Room PIN ${pin}">${[...pin].map(d=>`<span>${d}</span>`).join("")}</div><p class="pinfo">Players tap “I’ll play”, then “Join room” and enter this PIN.</p><button class="ghost rq" type="button">${icon("qr")}Show invite QR code</button><button class="ghost rclose" type="button"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Close room</button>${before?'<div class="lbl">Cards per player</div><div class="chips rn"></div>':""}<div class="rhead">Players<span class="rc" role="status"></span></div><div class="rl"></div>`;
+  b.querySelector(".rq").onclick=openInv;b.querySelector(".rclose").onclick=closeRoomAsk;
   $(sel).insertBefore(b,before?$(before):null);
  }
  chips();draw();
@@ -1374,14 +1379,14 @@ async function join(old){
   if(p===peer&&!S&&!res&&!lateAsk){leave();warn(e.type==="peer-unavailable"?"Invalid PIN. No room found with that number.":"Couldn’t connect. Try again.")}});
  setTimeout(()=>{if(p===peer&&!S&&!res&&!lateAsk){leave();warn("Couldn’t connect. Check the PIN, or try the same Wi‑Fi.")}},15000);
 }
-function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",()=>{progStep(3);report()});c.on("data",d=>{if(c!==conn)return;if(d&&d.t==="end")return ended();apply(d)})}
+function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",()=>{progStep(3);report()});c.on("data",d=>{if(c!==conn)return;if(d&&d.t==="end")return ended();if(d&&d.t==="closed")return closedByHost(d.pin);apply(d)})}
 function report(){if(conn&&conn.open)conn.send({t:"p",id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
 function redraw(){renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}savePlayer()}
 
 let rcKey="",rcLast=0,rcW=0,rcDone=false,stKey="",lateAsk=false,lateOK=false,lateD=null;
 function drawStat(){if(mode!=="join"||!S)return;
  const on=!!(conn&&conn.open&&Date.now()-seen<8000),k=pin+"|"+on;if(k===stKey&&document.querySelectorAll(".rstat").length&&[...document.querySelectorAll(".rstat")].every(e=>e._k===k))return;stKey=k;
- document.querySelectorAll(".rstat").forEach(e=>{e._k=k;e.classList.toggle("off",!on);e.innerHTML=`<span class="rpin" aria-label="Room PIN ${pin}"><small>PIN</small>${pin}</span><span class="rst">${on?"Connected":"Reconnecting…"}</span>`})}
+ document.querySelectorAll(".rstat").forEach(e=>{e._k=k;e.classList.toggle("off",!on);e.innerHTML=`<span class="rpin" aria-label="Room PIN ${pin}"><small>PIN</small>${pin}</span><span class="rst">${on?"Connected":"Reconnecting…"}</span><button class="rleave" type="button"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Leave</button>`})}
 const chipH=(x,cls)=>{const q=L[Math.floor((x-1)/15)];return `<div class="mini${cls||""}"><div class="disc"><div><div class="ch">${q}</div><div class="nm">${x}</div></div></div></div>`};
 function drawCalls(d){
  const c=Array.isArray(d.c)?d.c.filter(n=>Number.isInteger(n)&&n>=1&&n<=75):[],sc=/^#[0-9a-f]{6}$/i.test(d.sc||"")?d.sc:"#facc15";
@@ -1402,6 +1407,18 @@ function drawCalls(d){
  document.querySelectorAll(".rcalls").forEach(el=>{el.style.setProperty("--sc",sc);el.style.setProperty("--c",sc);el.style.setProperty("--scd",darker(sc));el.style.setProperty("--scx",inkOf(sc)==="#fff"?"#ffffff":"#000000");el.querySelector(".rbody").innerHTML=html});
  if(fresh){try{tone(880,0,.12,.12,"triangle");tone(1320,.08,.16,.08,"sine")}catch(e){}try{navigator.vibrate(30)}catch(e){}}
 }
+/* ---------- leave / close the room ---------- */
+function leaveRoomAsk(){const p=pin;
+ askConfirm(`Leave room ${p}?`,"You’ll stop getting the shaker’s numbers. Your cards and marks stay on this phone.","Leave room","Stay",()=>{
+  try{if(conn&&conn.open)conn.send({t:"bye",id:pid})}catch(e){}setLeft("join");setTimeout(()=>{leave();drawMe&&drawMe()},150);toast(`You left room ${p}`)})}
+function closeRoomAsk(){const p=pin,n=players.size;
+ askConfirm(`Close room ${p}?`,n?`${n>1?`All ${n} players`:"The player in this room"} will be disconnected and the PIN will stop working. Your game stays on this phone.`:"The PIN will stop working. Your game stays on this phone.","Close room","Keep open",()=>{
+  const cs=[...players.values()].map(x=>x.c);cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send({t:"closed",pin:p})}catch(e){}});players.clear();
+  setLeft("host");setTimeout(()=>{leave();try{if(typeof refreshStart==="function")refreshStart()}catch(e){}},400);toast(`Room ${p} closed`)})}
+function closedByHost(p){p=p||pin;setLeft("join");leave();
+ try{navigator.vibrate([60,60,60])}catch(e){}
+ askConfirm("Room closed",`The shaker closed room ${p}. Your cards stay on this phone, so you can keep playing face to face or join another room.`,"Join a room","OK",()=>joinForm())}
+document.addEventListener("click",e=>{if(e.target.closest(".rleave"))leaveRoomAsk()});
 function ended(){const p=pin;
  cards.forEach(c=>{c.m=new Set([12]);c.won=false});$("#win").classList.remove("on");playing=false;leave();redraw();show("player-setup");
  try{navigator.vibrate([60,60,60])}catch(e){}
