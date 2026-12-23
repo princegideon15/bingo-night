@@ -595,6 +595,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .rclose{width:100%;margin-top:8px;color:#ef4444}
 
 /* room chat */
+.csys{align-self:center;max-width:92%;padding:3px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--mute);font-size:12px;text-align:center}
 body.chat-on .view.on{padding-bottom:84px}
 .cfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:35;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:pointer}
 .cfab[hidden]{display:none}
@@ -1373,11 +1374,12 @@ async function host(old,n=0){
  p.on("connection",c=>{c.on("data",d=>{
   if(endedC.has(c))return;
   if(d&&d.t==="chat"){chatFromPlayer(d,c);return}
-  if(d&&d.t==="bye"&&typeof d.id==="string"){players.delete(d.id);return}
+  if(d&&d.t==="bye"&&typeof d.id==="string"){const q=players.get(d.id);players.delete(d.id);if(q&&annc.has(d.id)){annc.delete(d.id);roomNote(`${q.name} left the room`,"👋",d.id)}return}
   if(!d||d.t!=="p"||typeof d.id!=="string"||!Array.isArray(d.cards)||(!players.has(d.id)&&players.size>=50))return;
   const cards=d.cards.slice(0,24).filter(x=>x&&Array.isArray(x.n)&&x.n.length===25&&x.n.every(Number.isInteger)&&Array.isArray(x.m));
   const isNew=!players.has(d.id)||players.get(d.id).c!==c;if(isNew&&chatLog.length){try{c.send({t:"hist",m:chatLog.slice(-60)})}catch(e){}}
-  players.set(d.id,{a:Number.isInteger(d.a)?d.a:0,name:String(d.name).slice(0,20),cards,playing:!!d.playing,at:Date.now(),c})})});
+  players.set(d.id,{a:Number.isInteger(d.a)?d.a:0,name:String(d.name).slice(0,20),cards,playing:!!d.playing,at:Date.now(),c});
+  if(d.j&&!annc.has(d.id)){annc.set(d.id,true);roomNote(`${String(d.name).slice(0,20)} joined`,"🎉",d.id)}})});
 }
 function mount(){
  for(const [sel,before] of [["#v-shaker-setup .sr","#startShake"],["#v-shaker",null]]){
@@ -1434,7 +1436,7 @@ async function join(old){
  setTimeout(()=>{if(p===peer&&!S&&!res&&!lateAsk){leave();warn("Couldn’t connect. Check the PIN, or try the same Wi‑Fi.")}},15000);
 }
 function dial(){const c=conn=peer.connect(PRE+pin,{reliable:true});seen=dialAt=Date.now();c.on("open",()=>{progStep(3);report()});c.on("data",d=>{if(c!==conn)return;if(d&&(d.t==="chat"||d.t==="hist"))return chatIn(d);if(d&&d.t==="end")return ended();if(d&&d.t==="closed")return closedByHost(d.pin);apply(d)})}
-function report(){if(conn&&conn.open)conn.send({t:"p",id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
+function report(){if(conn&&conn.open)conn.send({t:"p",j:!!S,id:pid,name:nick,a:me.a,playing:playing&&!!S,cards:cards.map(c=>({n:c.n,m:[...c.m]}))})}
 function redraw(){renderCard($("#prevCard"),false);if(playing){renderCard($("#playCard"),true);playHint()}savePlayer()}
 
 let rcKey="",rcLast=0,rcW=0,rcDone=false,stKey="",lateAsk=false,lateOK=false,lateD=null;
@@ -1467,7 +1469,7 @@ function leaveRoomAsk(){const p=pin;
   try{if(conn&&conn.open)conn.send({t:"bye",id:pid})}catch(e){}setLeft("join");setTimeout(()=>{leave();drawMe&&drawMe()},150);toast(`You left room ${p}`)})}
 function closeRoomAsk(){const p=pin,n=players.size;
  askConfirm(`Close room ${p}?`,n?`${n>1?`All ${n} players`:"The player in this room"} will be disconnected and the PIN will stop working. Your game stays on this phone.`:"The PIN will stop working. Your game stays on this phone.","Close room","Keep open",()=>{
-  const cs=[...players.values()].map(x=>x.c);cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send({t:"closed",pin:p})}catch(e){}});players.clear();
+  const cs=[...players.values()].map(x=>x.c);cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send({t:"closed",pin:p})}catch(e){}});players.clear();annc.clear();onl.clear();
   setLeft("host");setTimeout(()=>{leave();try{if(typeof refreshStart==="function")refreshStart()}catch(e){}},400);toast(`Room ${p} closed`)})}
 function closedByHost(p){p=p||pin;setLeft("join");leave();
  try{navigator.vibrate([60,60,60])}catch(e){}
@@ -1514,6 +1516,14 @@ addEventListener("pagehide",()=>{if(peer)peer.destroy()});
 addEventListener("pageshow",e=>{if(e.persisted)repair()});
 
 
+/* ---------- join / leave notices ---------- */
+const annc=new Map(),onl=new Map();
+function roomNote(txt,ico,about){if(mode!=="host")return;const m={k:"sys:"+Date.now().toString(36)+":"+(chatSeq++),sys:1,id:"sys",about:about||"",txt:(ico?ico+" ":"")+txt,ts:Date.now()};
+ chatAdd(m,true);if(!chatOpen)toast(m.txt);chatRelay(m)}
+setInterval(()=>{if(mode!=="host"){onl.clear();return}const now=Date.now();
+ players.forEach((p,id)=>{if(!annc.has(id))return;const on=now-p.at<8000&&p.c.open,was=onl.get(id);onl.set(id,on);
+  if(was===true&&!on)roomNote(`${p.name} lost connection`,"📶",id);else if(was===false&&on)roomNote(`${p.name} is back`,"✅",id)});
+ [...onl.keys()].forEach(id=>{if(!players.has(id))onl.delete(id)})},2000);
 /* ---------- room chat + quick reacts ---------- */
 const REACTS=["🎉","😂","😮","👏","🔥","😭"],PHRASES=["Malapit na! 🤞","Isa na lang!","BINGO! 🎉","Wait lang po","Ang galing!","Good game! 👏"];
 let chatLog=[],chatSeen=0,chatOpen=false,chatLast=0,chatSeq=0;
@@ -1521,12 +1531,13 @@ const lastFrom=new Map();
 const chatOn=()=>(mode==="host"&&!!pin&&!!peer)||(mode==="join"&&!!S);
 const chatMe=()=>mode==="host"?{id:"host",name:"Shaker",a:-1}:{id:pid,name:nick||me.n,a:me.a};
 function chatVis(){const on=chatOn(),f=$("#cFab");document.body.classList.toggle("chat-on",on);if(f.hidden===on){f.hidden=!on;if(!on){chatClose();}}if(on)$("#cSub").textContent=`Room ${pin}`+(mode==="host"?` · ${players.size} player${players.size===1?"":"s"}`:"")}
-function chatBadge(){const n=chatOpen?0:chatLog.filter((m,i)=>i>=chatSeen&&m.id!==chatMe().id).length,b=$("#cBadge");b.hidden=!n;b.textContent=n>9?"9+":n}
+function chatBadge(){const n=chatOpen?0:chatLog.filter((m,i)=>i>=chatSeen&&!m.sys&&m.id!==chatMe().id).length,b=$("#cBadge");b.hidden=!n;b.textContent=n>9?"9+":n}
 function chatAv(m){return m.a<0?'<span class="rav" style="background:#facc15" aria-hidden="true">🎲</span>':av(m.a)}
-function chatRow(m){const mine=m.id===chatMe().id,host=m.id==="host";return `<div class="cmsg${mine?" mine":""}${host?" host":""}${m.r?" re":""}">${chatAv(m)}<div class="cb"><span class="cn">${esc(m.name)}</span>${m.r?esc(m.r):esc(m.txt)}</div></div>`}
+function chatRow(m){if(m.sys)return `<div class="csys">${esc(m.txt)}</div>`;const mine=m.id===chatMe().id,host=m.id==="host";return `<div class="cmsg${mine?" mine":""}${host?" host":""}${m.r?" re":""}">${chatAv(m)}<div class="cb"><span class="cn">${esc(m.name)}</span>${m.r?esc(m.r):esc(m.txt)}</div></div>`}
 function chatDraw(){const l=$("#cList");l.innerHTML=chatLog.length?chatLog.map(chatRow).join(""):'<p class="cempty">No messages yet. Say hi or send a quick react!</p>';l.scrollTop=l.scrollHeight;chatBadge()}
 function chatFloat(m){if(!m.r)return;const f=document.createElement("span");f.style.left=(10+Math.random()*75)+"%";f.innerHTML=`${esc(m.r)}<small>${esc(m.name)}</small>`;$("#cFloat").appendChild(f);setTimeout(()=>f.remove(),2500)}
 function chatAdd(m,quiet){if(!m||chatLog.some(x=>x.k===m.k))return;chatLog.push(m);if(chatLog.length>60)chatLog.splice(0,chatLog.length-60),chatSeen=Math.max(0,chatSeen-1);
+ if(m.sys){if(chatOpen){chatDraw();chatSeen=chatLog.length}if(!quiet&&!chatOpen&&m.about!==pid)toast(m.txt);return}
  if(chatOpen){chatDraw();chatSeen=chatLog.length}else{chatBadge();if(!quiet&&m.id!==chatMe().id){const f=$("#cFab");f.classList.remove("ping");void f.offsetWidth;f.classList.add("ping");if(!m.r)toast(`💬 ${m.name}: ${m.txt.slice(0,40)}`)}}
  if(!quiet)chatFloat(m)}
 const clean=t=>String(t||"").replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,120);
@@ -1541,7 +1552,7 @@ function chatFromPlayer(d,c){const m=d&&d.m;if(!m||typeof m!=="object")return;co
  const ok={k:String(m.k||"").slice(0,40)||id+":"+now,id,name:pl.name,a:pl.a,txt,r,ts:now};chatAdd(ok);chatRelay(ok,c)}
 /* player: messages from the shaker */
 function chatIn(d){if(d.t==="hist"&&Array.isArray(d.m)){d.m.slice(-60).forEach(m=>chatAdd(chatSafe(m),true));chatSeen=chatOpen?chatLog.length:chatSeen;chatBadge();return}if(d.t==="chat")chatAdd(chatSafe(d.m))}
-function chatSafe(m){if(!m||typeof m!=="object")return null;const r=REACTS.includes(m.r)?m.r:"";return{k:String(m.k||Math.random()).slice(0,40),id:String(m.id||"").slice(0,24),name:String(m.name||"Player").slice(0,20),a:Number.isInteger(m.a)?m.a:0,txt:r?"":clean(m.txt),r,ts:+m.ts||Date.now()}}
+function chatSafe(m){if(!m||typeof m!=="object")return null;if(m.sys)return{k:String(m.k||Math.random()).slice(0,40),sys:1,id:"sys",about:String(m.about||""),txt:clean(m.txt).slice(0,80),ts:+m.ts||Date.now()};const r=REACTS.includes(m.r)?m.r:"";return{k:String(m.k||Math.random()).slice(0,40),id:String(m.id||"").slice(0,24),name:String(m.name||"Player").slice(0,20),a:Number.isInteger(m.a)?m.a:0,txt:r?"":clean(m.txt),r,ts:+m.ts||Date.now()}}
 function chatReset(){chatLog=[];chatSeen=0;lastFrom.clear();chatClose();$("#cFab").hidden=true;chatBadge();$("#cList").innerHTML='<p class="cempty">No messages yet. Say hi or send a quick react!</p>'}
 function chatOpenP(){chatOpen=true;$("#cPanel").hidden=false;chatDraw();chatSeen=chatLog.length;chatBadge();$("#cFab").setAttribute("aria-expanded","true")}
 function chatClose(){chatOpen=false;$("#cPanel").hidden=true;$("#cFab").setAttribute("aria-expanded","false");chatBadge()}
@@ -1558,7 +1569,7 @@ setInterval(chatVis,1000);
 const endedC=new WeakSet();
 window.roomHostInfo=()=>mode==="host"?{n:players.size,pin}:null;
 window.roomEndGame=()=>{if(mode!=="host"||!players.size)return 0;const n=players.size,m={t:"end",pin},cs=[...players.values()].map(p=>p.c);
- cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send(m)}catch(e){}});players.clear();pushK="";setTimeout(()=>cs.forEach(c=>{try{c.close()}catch(e){}}),500);return n};
+ cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send(m)}catch(e){}});players.clear();annc.clear();onl.clear();pushK="";setTimeout(()=>cs.forEach(c=>{try{c.close()}catch(e){}}),500);return n};
 /* ---------- room: winners and end of game (shaker) ---------- */
 let wins=[],winSeen=new Set(),winGame=-1,allDone=false;
 function stateMsg(){return{t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:(busy?called.slice(1):called).slice(0,75),sc:shColor,tot:totalBalls(),w:wins.map(w=>w.name),ps:!!paused,pz:prizeText()?{k:prize.k,v:prize.v}:null,done:!pool.length&&called.length>0&&!busy}}
