@@ -10,5 +10,6 @@ window.FIREBASE_CONFIG = {
   storageBucket: "binguhan-1bc19.firebasestorage.app",
   messagingSenderId: "20540352967",
   appId: "1:20540352967:web:1fd0e0811a741a00c4d1e2",
-  measurementId: "G-HBD82BVVRW"
+  measurementId: "G-HBD82BVVRW",
+  databaseURL: "https://binguhan-1bc19-default-rtdb.asia-southeast1.firebasedatabase.app/"
 };
