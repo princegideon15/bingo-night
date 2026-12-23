@@ -655,7 +655,7 @@ body.vmic-on .view.on{padding-bottom:150px}
 
 .rannl{margin-top:10px}
 .rann{display:flex;padding:3px;gap:3px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
-.rann button{flex:1;min-height:40px;border:0;border-radius:11px;background:none;color:var(--mute);font:600 13px "Outfit",sans-serif;cursor:pointer}
+.rann button{flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;background:none;color:var(--mute);font:600 13px "Outfit",sans-serif;cursor:pointer}
 .rann button[aria-checked="true"]{background:var(--acc);color:#fff}
 .rannh{margin:6px 0 4px;font-size:12px;color:var(--mute);line-height:1.4;text-align:center}
 .mfab.nudge{animation:mnudge 1.1s ease-in-out 3}
@@ -671,6 +671,16 @@ body.vmic-on .view.on{padding-bottom:150px}
 @keyframes vsin2{from{transform:translateY(10px) scale(.9);opacity:0}}
 .rlbl.rlisten{color:#f97316;animation:rvo 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.vshow,.rlbl.rlisten{animation:none}}
+
+/* room mode: BINGO is validated automatically */
+body.room-host #checkBtn,body.joined #showQR{display:none!important}
+/* player controls for the shaker's voice */
+.rvoc{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.rvoc .rvm{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.rvoc .rvm[aria-pressed="true"]{color:#ef4444}
+.rvoc input[type=range]{flex:1;min-width:60px;accent-color:var(--acc);height:28px}
+.rvoc input[type=range]:disabled{opacity:.4}
+.rvoc .rvo{margin:0;flex:none;padding:6px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -1357,7 +1367,7 @@ function persist(){
  else if(mode==="join"&&S)store({role:"join",pin,nick,game:S.game,playing});
 }
 addEventListener("pagehide",persist);
-function leave(){progHide();try{chatReset()}catch(e){}try{if(mode==="host"&&annMode==="mic"&&!voiceOn)setVoice(true);voQ=[];voLast=null;if(voPlaying){voPlaying.pause();voPlaying=null}if(voRec)voStop(true);voBtn()}catch(e){}res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo,.rcalls").forEach(e=>e.remove());rcKey="";rcW=0;rcDone=false;window.__roomPrize="";stKey="";lateAsk=false;lateOK=false;lateD=null}
+function leave(){progHide();try{chatReset()}catch(e){}try{if(mode==="host"&&annMode==="mic"&&!voiceOn)setVoice(true);voQ=[];voLast=null;voAnn="auto";if(voPlaying){try{voPlaying.stop?voPlaying.stop():voPlaying.pause()}catch(x){}voPlaying=null}voGain=null;if(voRec)voStop(true);document.querySelectorAll(".rvoc").forEach(e=>e.remove());document.body.classList.remove("room-host")}catch(e){}res=null;store(null);const p=peer;mode=peer=conn=S=null;key="";players.clear();open.clear();if(p)p.destroy();document.body.classList.remove("joined");document.querySelectorAll(".rbox,.rinfo,.rcalls").forEach(e=>e.remove());rcKey="";rcW=0;rcDone=false;window.__roomPrize="";stKey="";lateAsk=false;lateOK=false;lateD=null}
 const LEFT="bn-left",left=()=>{try{return JSON.parse(sessionStorage.getItem(LEFT))||{}}catch(e){return{}}};
 const setLeft=(r,v)=>{const o=left();if(v)o[r]=v;else delete o[r];try{sessionStorage.setItem(LEFT,JSON.stringify(o))}catch(e){}};
 const _show=show;show=id=>{if(id==="home"){
@@ -1422,7 +1432,7 @@ function mount(){
  setTimeout(()=>{annDraw();if(annMode==="mic")annSet("mic",true)},0);
  for(const [sel,before] of [["#v-shaker-setup .sr","#startShake"],["#v-shaker",null]]){
   const b=document.createElement("div");b.className="glass rbox";
-  b.innerHTML=`<div class="rhead" style="justify-content:center;margin-top:0">Room PIN</div><div class="pins" aria-label="Room PIN ${pin}">${[...pin].map(d=>`<span>${d}</span>`).join("")}</div><p class="pinfo">Players tap “I’ll play”, then “Join room” and enter this PIN.</p><div class="lbl rannl">Announce numbers</div><div class="rann" role="radiogroup" aria-label="Announce numbers"><button type="button" role="radio" data-a="auto">🔊 Auto voice</button><button type="button" role="radio" data-a="mic">🎤 My voice</button></div><p class="rannh"></p><button class="ghost rq" type="button">${icon("qr")}Show invite QR code</button><button class="ghost rclose" type="button"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Close room</button>${before?'<div class="lbl">Cards per player</div><div class="chips rn"></div>':""}<div class="rhead">Players<span class="rc" role="status"></span></div><div class="rl"></div>`;
+  b.innerHTML=`<div class="rhead" style="justify-content:center;margin-top:0">Room PIN</div><div class="pins" aria-label="Room PIN ${pin}">${[...pin].map(d=>`<span>${d}</span>`).join("")}</div><p class="pinfo">Players tap “I’ll play”, then “Join room” and enter this PIN.</p><div class="lbl rannl">Announce numbers</div><div class="rann" role="radiogroup" aria-label="Announce numbers"><button type="button" role="radio" data-a="auto"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span>Auto voice</span></button><button type="button" role="radio" data-a="mic"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span>My voice</span></button></div><p class="rannh"></p><button class="ghost rq" type="button">${icon("qr")}Show invite QR code</button><button class="ghost rclose" type="button"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Close room</button>${before?'<div class="lbl">Cards per player</div><div class="chips rn"></div>':""}<div class="rhead">Players<span class="rc" role="status"></span></div><div class="rl"></div>`;
   b.querySelector(".rq").onclick=openInv;b.querySelector(".rclose").onclick=closeRoomAsk;
   $(sel).insertBefore(b,before?$(before):null);
  }
@@ -1490,7 +1500,7 @@ function drawCalls(d){
   stKey=""}
  const w=Array.isArray(d.w)?d.w.map(x=>String(x).slice(0,20)):[],tot=Number.isInteger(d.tot)&&d.tot>0?d.tot:75,ps=!!d.ps,done=!!d.done;
  const pz=d.pz&&typeof d.pz==="object"&&(d.pz.k==="cash"||d.pz.k==="item")?{k:d.pz.k,v:String(d.pz.v||"").slice(0,40)}:null,pzT=pz?prizeText(pz):"",pzE=pz?prizeEach(pz,w.length):"";window.__roomPrize=pzT;
- const hold=!!d.hold;
+ const hold=!!d.hold;voAnn=d.ann==="mic"?"mic":"auto";
  const k=sc+"|"+c.join(",")+"|"+w.join(",")+"|"+ps+"|"+done+"|"+pzT+"|"+hold;if(k===rcKey)return;
  if(rcKey!==""){const nw=w.slice(rcW).filter(x=>x!==nick);if(nw.length){toast(`BINGO! ${nw.join(" and ")} completed the pattern`);try{bingoSfx()}catch(e){}}if(done&&!rcDone)toast(`All ${tot} numbers have been called`)}
  rcW=w.length;rcDone=done;
@@ -1560,14 +1570,14 @@ let shownN=0;
 function holdN(){if(mode!=="host"||annMode!=="mic")return 0;return Math.max(0,called.length-(busy?1:0)-shownN)}
 function visCalls(){const h=mode==="host"&&annMode==="mic"?Math.max(0,called.length-shownN):0;return called.slice(Math.max(h,busy?1:0))}
 function showCalls(){shownN=called.length-(busy?1:0);vsDraw();const c=called[busy?1:0];if(c)toast(`👁 ${L[Math.floor((c-1)/15)]}-${c} is now showing on players’ phones`)}
-function vsDraw(){const b=$("#vShow"),n=holdN(),on=mode==="host"&&annMode==="mic"&&n>0&&!busy&&curV==="shaker";b.hidden=!on;if(on){const c=called[0];b.innerHTML=`<span>👁 Show ${n>1?n+" numbers":L[Math.floor((c-1)/15)]+"-"+c} to players</span><small>Announce it with 🎤 first, then tap here</small>`}}
+function vsDraw(){const b=$("#vShow"),n=holdN(),on=mode==="host"&&annMode==="mic"&&n>0&&!busy&&curV==="shaker";b.hidden=!on;if(on){const c=called[0];b.innerHTML=`<span>👁 Show ${n>1?n+" numbers":L[Math.floor((c-1)/15)]+"-"+c} to players</span><small>Announce it on the mic first, then tap here</small>`}}
 {const vs=$("#vShow"),h=$("#hint");if(h&&h.closest("#v-shaker"))h.after(vs);vs.classList.add("inl")}
 $("#vShow").onclick=showCalls;
 setInterval(()=>{if(called.length<shownN||annMode!=="mic"||mode!=="host")shownN=called.length;vsDraw()},300);
 /* ---------- shaker: announce by auto voice or own voice ---------- */
 let annMode=(()=>{try{return localStorage.getItem("bn-ann")==="mic"?"mic":"auto"}catch(e){return"auto"}})(),annCalls=-1,annCue=0;
 function annDraw(){document.querySelectorAll(".rann button").forEach(b=>b.setAttribute("aria-checked",b.dataset.a===annMode));
- document.querySelectorAll(".rannh").forEach(h=>h.textContent=annMode==="mic"?"Your phone stays quiet. Hold the 🎤 button to read each number to the players.":"Your phone reads each number aloud, as usual.")}
+ document.querySelectorAll(".rannh").forEach(h=>h.textContent=annMode==="mic"?"Your phone stays quiet. Hold the mic button to read each number to the players.":"Your phone reads each number aloud, as usual.")}
 function annSet(m,quiet){if(m!=="mic"&&typeof shownN!=="undefined")shownN=called.length;annMode=m==="mic"?"mic":"auto";try{localStorage.setItem("bn-ann",annMode)}catch(e){}
  if(mode==="host"){if(annMode==="mic"){if(voiceOn)setVoice(false)}else if(!voiceOn)setVoice(true)}
  annDraw();voVis();if(!quiet)toast(annMode==="mic"?"🎤 Announce with your voice: hold the mic button":"🔊 Auto voice announces each number")}
@@ -1576,7 +1586,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".rann button");i
 const VO_MAX=10000,VO_MIN=400;
 const voType=(()=>{try{for(const t of ["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return""})();
 let voRec=null,voStream=null,voChunks=[],voT0=0,voTick=0,voWant=false,voAsked=false;
-function voVis(){const on=mode==="host"&&!!pin&&!!peer&&!!window.MediaRecorder&&annMode==="mic",b=$("#vMic");if(mode==="host"&&document.querySelector(".rann")&&!document.querySelector(".rann [aria-checked]"))annDraw();if(b.hidden===on)b.hidden=!on;document.body.classList.toggle("vmic-on",on);if(!on&&voRec)voStop(true)}
+function voVis(){document.body.classList.toggle("room-host",mode==="host"&&!!pin&&!!peer);const on=mode==="host"&&!!pin&&!!peer&&!!window.MediaRecorder&&annMode==="mic",b=$("#vMic");if(mode==="host"&&document.querySelector(".rann")&&!document.querySelector(".rann [aria-checked]"))annDraw();if(b.hidden===on)b.hidden=!on;document.body.classList.toggle("vmic-on",on);if(!on&&voRec)voStop(true)}
 async function voStart(){if(voRec||mode!=="host")return;voWant=true;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return toast("Voice isn’t supported on this browser");
  if(!players.size){voWant=false;return toast("No players in the room yet")}
@@ -1605,18 +1615,41 @@ vm.addEventListener("contextmenu",e=>e.preventDefault());
 vm.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();voStart()}});
 vm.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();voWant=false;if(voRec)voStop()}});
 vm.addEventListener("mouseenter",()=>{if(!voRec)$("#vTip").hidden=false});vm.addEventListener("mouseleave",()=>$("#vTip").hidden=true);
-/* players: play the shaker's clips in order */
-let voQ=[],voPlaying=null,voLast=null;
-function voBtn(){document.querySelectorAll(".rcalls .rvo").forEach(e=>e.remove());if(mode!=="join"||(!voPlaying&&!voLast))return;
- document.querySelectorAll(".rcalls").forEach(el=>{const b=document.createElement("button");b.type="button";b.className="rvo"+(voPlaying?" live":"");b.textContent=voPlaying?"🎤 Shaker is speaking…":"▶ Replay shaker’s voice";b.onclick=()=>{if(!voPlaying&&voLast)voPlay(voLast)};const st=el.querySelector(".rstat");st?st.after(b):el.prepend(b)})}
-function voIn(d){if(typeof d.b64!=="string"||d.b64.length>400000||!/^audio\/[\w.+-]+$/.test(String(d.mime)))return;const c={src:`data:${d.mime};base64,${d.b64}`,k:d.k};voQ.push(c);if(!voPlaying)voNext()}
-function voNext(){const c=voQ.shift();if(!c){voPlaying=null;voBtn();return}voPlay(c)}
-function voPlay(c){const a=new Audio(c.src);voPlaying=a;voLast=c;voBtn();
+/* players: play the shaker's clips in order, with mute and volume */
+let voQ=[],voPlaying=null,voLast=null,voGain=null,voAnn="auto";
+let voSet=(()=>{try{const o=JSON.parse(localStorage.getItem("bn-vo"));if(o)return{m:!!o.m,v:Math.max(0,Math.min(1,+o.v))}}catch(e){}return{m:false,v:.9}})();
+if(!(voSet.v>=0))voSet.v=.9;
+const voSave=()=>{try{localStorage.setItem("bn-vo",JSON.stringify(voSet))}catch(e){}};
+const voLevel=()=>voSet.m?0:voSet.v;
+function voApply(){const g=voLevel();if(voGain){try{voGain.gain.setTargetAtTime(g,A().currentTime,.02)}catch(e){voGain.gain.value=g}}if(voPlaying&&voPlaying.tagName){voPlaying.volume=Math.min(1,g);voPlaying.muted=voSet.m}}
+function voBtn(){const show=mode==="join"&&(voAnn==="mic"||voPlaying||voLast);
+ document.querySelectorAll(".rcalls").forEach(el=>{let c=el.querySelector(".rvoc");
+  if(!show){if(c)c.remove();return}
+  if(!c){c=document.createElement("div");c.className="rvoc";c.setAttribute("role","group");c.setAttribute("aria-label","Shaker’s voice");
+   c.innerHTML='<button type="button" class="rvm"></button><input type="range" min="0" max="100" step="5" aria-label="Shaker’s voice volume"><button type="button" class="rvo"></button>';
+   const st=el.querySelector(".rstat");st?st.after(c):el.prepend(c);
+   c.querySelector(".rvm").onclick=()=>{voSet.m=!voSet.m;voSave();voApply();voBtn();toast(voSet.m?"🔇 Shaker’s voice muted":"🔊 Shaker’s voice on")};
+   const r=c.querySelector("input");r.oninput=()=>{voSet.v=r.value/100;if(voSet.v>0&&voSet.m)voSet.m=false;voSave();voApply();voBtn()};
+   c.querySelector(".rvo").onclick=()=>{if(!voPlaying&&voLast)voPlay(voLast)}}
+  const m=c.querySelector(".rvm");m.innerHTML=voSet.m||voSet.v===0?'<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>':voSet.v<.5?'<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>':'<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';m.setAttribute("aria-pressed",voSet.m);m.setAttribute("aria-label",voSet.m?"Unmute the shaker’s voice":"Mute the shaker’s voice");
+  const r=c.querySelector("input");if(document.activeElement!==r)r.value=Math.round(voSet.v*100);r.disabled=voSet.m;r.setAttribute("aria-valuetext",voSet.m?"Muted":Math.round(voSet.v*100)+"%");
+  const b=c.querySelector(".rvo");b.classList.toggle("live",!!voPlaying);b.innerHTML=voPlaying?(voSet.m?'<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg><span>Speaking (muted)</span>':'<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span>Speaking…</span>'):voLast?'<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Replay</span>':'<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span>Waiting</span>';b.disabled=!voPlaying&&!voLast})}
+function voIn(d){if(typeof d.b64!=="string"||d.b64.length>400000||!/^audio\/[\w.+-]+$/.test(String(d.mime)))return;voAnn="mic";const c={b64:d.b64,mime:d.mime,k:d.k};voQ.push(c);if(!voPlaying)voNext()}
+function voNext(){const c=voQ.shift();if(!c){voPlaying=null;voGain=null;voBtn();return}voPlay(c)}
+const voBytes=b64=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+async function voPlay(c){voLast=c;
+ /* Web Audio first: its volume works on iPhone too */
+ try{const ctx=A();if(ctx.state!=="running")await ctx.resume();if(ctx.state!=="running")throw new Error("locked");
+  const buf=c.buf||(c.buf=await ctx.decodeAudioData(voBytes(c.b64)));
+  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;g.gain.value=voLevel();src.connect(g);g.connect(ctx.destination);
+  voGain=g;voPlaying=src;src.tagName=null;voBtn();
+  src.onended=()=>{if(voPlaying===src){voPlaying=null;voGain=null;voNext()}};src.start();return}
+ catch(e){}
+ /* fallback: plain audio element */
+ const a=new Audio(`data:${c.mime};base64,${c.b64}`);a.volume=Math.min(1,voSet.v);a.muted=voSet.m;voPlaying=a;voGain=null;voBtn();
  const done=()=>{if(voPlaying===a){voPlaying=null;voNext()}};a.onended=done;a.onerror=()=>{toast("Couldn’t play the shaker’s voice on this phone");done()};
  a.play().catch(()=>{voPlaying=null;voBtn();toast("🎤 The shaker sent a voice message. Tap ▶ Replay to hear it")})}
-setInterval(()=>{if(mode==="host"&&annMode==="mic"){const n=called.length;if(annCalls>=0&&n>annCalls&&!busy){const c=called[0],l=L[Math.floor((c-1)/15)],b=$("#vMic"),t=$("#vTip");b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge");t.textContent=`Hold 🎤 to announce ${l}-${c}, then tap Show`;clearTimeout(annCue);annCue=setTimeout(()=>{t.hidden=true;t.classList.remove("cue");t.textContent="Hold to talk"},6000)}if(!busy)annCalls=n}else annCalls=mode==="host"?called.length:-1
-},400);
-setInterval(()=>{voVis();if(mode==="join"&&(voPlaying||voLast)&&!document.querySelector(".rcalls .rvo"))voBtn()},1000);
+setInterval(()=>{voVis();if(mode==="join")voBtn()},1000);
 /* ---------- join / leave notices ---------- */
 const annc=new Map(),onl=new Map();
 function roomNote(txt,ico,about){if(mode!=="host")return;const m={k:"sys:"+Date.now().toString(36)+":"+(chatSeq++),sys:1,id:"sys",about:about||"",txt:(ico?ico+" ":"")+txt,ts:Date.now()};
@@ -1673,7 +1706,7 @@ window.roomEndGame=()=>{if(mode!=="host"||!players.size)return 0;const n=players
  cs.forEach(c=>{endedC.add(c);try{if(c.open)c.send(m)}catch(e){}});players.clear();annc.clear();onl.clear();pushK="";setTimeout(()=>cs.forEach(c=>{try{c.close()}catch(e){}}),500);return n};
 /* ---------- room: winners and end of game (shaker) ---------- */
 let wins=[],winSeen=new Set(),winGame=-1,allDone=false;
-function stateMsg(){return{t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:visCalls().slice(0,75),hold:holdN()>0,sc:shColor,tot:totalBalls(),w:wins.map(w=>w.name),ps:!!paused,pz:prizeText()?{k:prize.k,v:prize.v}:null,done:!pool.length&&called.length>0&&!busy&&!holdN()}}
+function stateMsg(){return{t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:visCalls().slice(0,75),hold:holdN()>0,ann:annMode,sc:shColor,tot:totalBalls(),w:wins.map(w=>w.name),ps:!!paused,pz:prizeText()?{k:prize.k,v:prize.v}:null,done:!pool.length&&called.length>0&&!busy&&!holdN()}}
 function cardNeed(c,cs){return Math.min(...PT[spat][1].map(l=>l.filter(i=>i!==12&&!(cs.has(c.n[i])&&c.m.includes(i))).length))}
 setInterval(()=>{if(mode!=="host")return;
  if(winGame!==game||!called.length){winGame=game;wins=[];winSeen.clear();allDone=false}
