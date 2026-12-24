@@ -250,6 +250,7 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .cell.mk .pen path{animation:ink .25s ease-out forwards}
 .grid .cell:nth-child(13) .pen{display:none}
 .grid .cell:nth-child(13){background:color-mix(in srgb,var(--c1) 16%,transparent)}
+.grid .cell.nofree:nth-child(13){background:transparent}
 .st{display:inline-block;vertical-align:middle;width:.9em;height:.9em;fill:#f5b301;stroke:var(--c2);stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 @media (prefers-reduced-motion:reduce){.bottle,.bottle.shaking,.slide.act svg{animation:none}}
 
@@ -308,7 +309,8 @@ h1,h2{font-family:"Fredoka","Outfit",system-ui,sans-serif;margin:0}
 .pgrid .ph{text-align:center;font-weight:700;font-size:18px}
 .pgrid button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
 .pgrid button.on{background:var(--acc);border-color:transparent;color:#fff}
-.pgrid button.free{cursor:default;background:color-mix(in srgb,var(--acc) 55%,transparent);color:#facc15;font-size:22px}
+.pgrid button.free{color:#facc15;font-size:22px}
+.pgrid button.free.on{background:var(--acc);color:#facc15}
 .prow{display:flex;gap:8px;margin-top:16px}
 .prow .cta,.prow .ghost{margin-top:0;flex:1;width:auto;padding:12px;font-size:16px}
 #v-shaker-setup .chip{padding:7px 12px;font-size:13px}
@@ -803,7 +805,7 @@ body.chat-on .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
    <div class="pacts"><button class="cta sec" id="favCard" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Favorite card</span></button><button class="cta sec" id="showQR" type="button"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>Show card to shaker</span></button><button class="cta sec" id="newCard" type="button"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>New game</span></button></div>
  </section>
 </div>
-<div class="modal" id="pe"><div class="sheet" role="dialog" aria-label="Design a custom pattern"><h3>Design your pattern</h3><p>Tap or swipe the squares that must be marked to win. The center star is a free space and always counts.</p><div class="pgrid" id="pgrid"></div><div class="prow"><button class="ghost" id="peClear"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span>Clear</span></button><button class="ghost" id="peCancel"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></button><button class="cta" id="peSave"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Save</span></button></div></div></div>
+<div class="modal" id="pe"><div class="sheet" role="dialog" aria-label="Design a custom pattern"><h3>Design your pattern</h3><p>Tap or swipe the squares that must be marked to win. The center star is a free space: tap it too if your pattern uses the center.</p><div class="pgrid" id="pgrid"></div><div class="prow"><button class="ghost" id="peClear"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span>Clear</span></button><button class="ghost" id="peCancel"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></button><button class="cta" id="peSave"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Save</span></button></div></div></div>
 <div class="modal" id="welcome"><div class="sheet welc" role="dialog" aria-modal="true" aria-labelledby="wT"><div class="wscroll" tabindex="-1"><svg class="lmk wi" viewBox="0 0 512 512" aria-hidden="true"><use href="#lg" width="512" height="512"/></svg><h3 id="wT">Welcome to Binguhan!</h3><p>The classic bingo game, ready in seconds.</p>
 <ul><li><div class="e">✨</div><div><b>No account needed</b><span>No sign-up, no download. Just visit this site and play, on any phone, tablet, laptop or PC.</span></div></li>
 <li><div class="e">🤝</div><div><b>Best played face to face</b><span>Gather everyone in the same place. Together, decide who will be the shaker and who will be the players.</span></div></li>
@@ -1117,6 +1119,8 @@ let autoOn=false,autoGap=+safe("bn-ag")||8,at=null,autoRun=false;
 function scheduleAuto(ms){clearTimeout(at);if(!autoOn)return;at=setTimeout(autoShake,ms==null?autoGap*1000:ms)}
 function autoShake(){at=null;if(!autoOn||!$("#v-shaker").classList.contains("on"))return;
  if(paused)return scheduleAuto(700);
+ /* an auto shake lost its stop timer (speed mode / gap changed mid-shake): finish it now */
+ if(shaking&&autoRun&&!holding){stopShake();return}
  if(shaking||busy||pend)return scheduleAuto(700);
  if(!pool.length){setAuto(false);toast(`All ${totalBalls()} numbers have been called.`);return}
  autoRun=true;startShake();at=setTimeout(()=>{at=null;if(autoRun&&shaking)stopShake()},1600+Math.random()*900)}
@@ -1214,21 +1218,21 @@ function patChips(el,cur,pick){el.innerHTML="";
  Object.keys(PT).forEach(k=>{const b=document.createElement("button");b.className="chip"+(k===cur?" on":"");b.innerHTML=PT[k][0]+pvHtml(k);b.onclick=()=>pick(k);el.appendChild(b)});
  const c=document.createElement("button");c.className="chip";c.innerHTML=ic(PT.custom?"pencil":"plus",16)+"<span>"+(PT.custom?"Edit custom":"Custom pattern")+"</span>";c.onclick=()=>openPE(()=>pick("custom"));el.appendChild(c)}
 let peCells=new Set(),peDone=null;
-function openPE(done){peDone=done;peCells=new Set([...(PT.custom?PT.custom[1][0]:[]),12]);drawPE();$("#pe").classList.add("on")}
-function drawPE(){const g=$("#pgrid");g.innerHTML=L.map(l=>`<div class="ph" style="color:${LC[l]}">${l}</div>`).join("")+[...Array(25).keys()].map(i=>`<button type="button" data-i="${i}" class="${i===12?"on free":peCells.has(i)?"on":""}" ${i===12?'aria-disabled="true" aria-label="Free space, always marked" title="Free space, always marked"':`aria-pressed="${peCells.has(i)}" aria-label="${L[i%5]} row ${Math.floor(i/5)+1}"`}>${i===12?"★":""}</button>`).join("");}
-function setPE(b,on){const i=+b.dataset.i;if(i===12)return;on?peCells.add(i):peCells.delete(i);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+function openPE(done){peDone=done;peCells=new Set([...(PT.custom?PT.custom[1][0]:[])]);drawPE();$("#pe").classList.add("on")}
+function drawPE(){const g=$("#pgrid");g.innerHTML=L.map(l=>`<div class="ph" style="color:${LC[l]}">${l}</div>`).join("")+[...Array(25).keys()].map(i=>`<button type="button" data-i="${i}" class="${i===12?"free":""}${peCells.has(i)?" on":""}" aria-pressed="${peCells.has(i)}" aria-label="${i===12?"Free space (center)":L[i%5]+" row "+(Math.floor(i/5)+1)}">${i===12?"★":""}</button>`).join("");}
+function setPE(b,on){const i=+b.dataset.i;on?peCells.add(i):peCells.delete(i);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
 /* tap or swipe across squares: the first square decides whether the swipe marks or clears */
 {const g=$("#pgrid");let mode=null;g.style.touchAction="none";g.style.userSelect="none";g.style.webkitUserSelect="none";
-g.addEventListener("pointerdown",e=>{const b=e.target.closest("button[data-i]");if(!b)return;e.preventDefault();if(+b.dataset.i===12){mode=null;return}mode=!peCells.has(+b.dataset.i);setPE(b,mode);try{g.setPointerCapture(e.pointerId)}catch(x){}});
+g.addEventListener("pointerdown",e=>{const b=e.target.closest("button[data-i]");if(!b)return;e.preventDefault();mode=!peCells.has(+b.dataset.i);setPE(b,mode);try{g.setPointerCapture(e.pointerId)}catch(x){}});
 g.addEventListener("pointermove",e=>{if(mode===null)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest("#pgrid button[data-i]");if(b&&peCells.has(+b.dataset.i)!==mode)setPE(b,mode)});
 ["pointerup","pointercancel"].forEach(v=>g.addEventListener(v,()=>{mode=null}));
 g.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b&&e.detail===0)setPE(b,!peCells.has(+b.dataset.i))})}
-$("#peClear").onclick=()=>{peCells=new Set([12]);drawPE()};
+$("#peClear").onclick=()=>{peCells=new Set();drawPE()};
 $("#peCancel").onclick=()=>$("#pe").classList.remove("on");
-$("#peSave").onclick=()=>{peCells.add(12);const c=[...peCells].sort((a,b)=>a-b);if(!c.some(i=>i!==12))return toast("The star is a free space. Tap at least one other square for your pattern.");PT.custom=["Custom",[c]];safe("bn-cp",JSON.stringify(c));$("#pe").classList.remove("on");if(peDone)peDone()};
+$("#peSave").onclick=()=>{const c=[...peCells].sort((a,b)=>a-b);if(!c.some(i=>i!==12))return toast("The star is a free space. Tap at least one other square for your pattern.");PT.custom=["Custom",[c]];safe("bn-cp",JSON.stringify(c));$("#pe").classList.remove("on");if(peDone)peDone()};
 function pname(k){return k==="custom"?"your custom pattern":PT[k][0].toLowerCase()}
 function drawPat(){patChips($("#pt"),pat,k=>{pat=k;drawPat();renderCard($("#prevCard"),false);savePlayer()})}
-function cardHtml(k,live){const C=cards[k],card=C.n,marks=C.m,t=new Set(PT[pat][1].flat());return `<div class="card" style="--c1:${cardC[1]};--c2:${cardC[2]};--dab:${cardC[2]}"><div class="hd">${L.map(l=>`<b>${l}</b>`).join("")}</div><div class="grid">${card.map((n,i)=>`<button class="cell${marks.has(i)?" mk":""}${t.size<25&&PT[pat][1].length===1&&t.has(i)&&!live?" tgt":""}" data-k="${k}" data-i="${i}" aria-label="${i===12?"Free space":L[i%5]+" "+n}" aria-pressed="${marks.has(i)}" ${live?"":"disabled"}><span>${n||`<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>`}</span><svg class="pen" viewBox="0 0 50 50"><path pathLength="1" d="M10 24 C10 10 36 6 42 20 C47 34 30 45 17 40 C6 36 5 22 16 13"/></svg></button>`).join("")}</div><div class="ft"><span>BINGUHAN${cards.length>1?` · CARD ${k+1} OF ${cards.length}`:""}</span><span>NO. ${C.id}</span></div></div>`}
+function cardHtml(k,live){const C=cards[k],card=C.n,marks=C.m,t=new Set(PT[pat][1].flat());return `<div class="card" style="--c1:${cardC[1]};--c2:${cardC[2]};--dab:${cardC[2]}"><div class="hd">${L.map(l=>`<b>${l}</b>`).join("")}</div><div class="grid">${card.map((n,i)=>`<button class="cell${marks.has(i)?" mk":""}${t.size<25&&PT[pat][1].length===1&&t.has(i)&&!live?" tgt":""}${i===12&&!t.has(12)?" nofree":""}" data-k="${k}" data-i="${i}" aria-label="${i===12?"Free space":L[i%5]+" "+n}" aria-pressed="${marks.has(i)}" ${live?"":"disabled"}><span>${n||`<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>`}</span><svg class="pen" viewBox="0 0 50 50"><path pathLength="1" d="M10 24 C10 10 36 6 42 20 C47 34 30 45 17 40 C6 36 5 22 16 13"/></svg></button>`).join("")}</div><div class="ft"><span>BINGUHAN${cards.length>1?` · CARD ${k+1} OF ${cards.length}`:""}</span><span>NO. ${C.id}</span></div></div>`}
 function cardDone(k){return PT[pat][1].some(p=>p.some(i=>i!==12)&&p.every(i=>cards[k].m.has(i)))}
 function syncTabs(el){const a=el._a||0;el.querySelectorAll(".ctab").forEach((t,k)=>{t.classList.toggle("on",k===a);t.classList.toggle("done",!!el._live&&cardDone(k));t.setAttribute("aria-selected",k===a)})}
 function renderCard(el,live){
@@ -2040,45 +2044,82 @@ $("#dnDl").onclick=async()=>{const name="Binguhan-InstaPay-QR.png";
 (()=>{
  const MON='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
  const MOFF='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V9"/><path d="M9 5l12-2v9"/><circle cx="6" cy="18" r="3"/><path d="m2 2 20 20"/></svg>';
+ /* drums / bass / stabs are 16-step bars; melodies are eighth notes, 4 bars x 2 phrases */
+ const TRACKS=[
+  {name:"Fiesta",bpm:120,lead:"pluck",bass:"tri",stab:"tri",
+   ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],root:[36,33,29,31],
+   k:"x...x...x...x...",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",sh:"xxxxxxxxxxxxxxxx",b:"x..o..f.x..o.f..",c:"..x...x...x...x.",
+   mel:[[76,0,79,0,81,79,76,0],[72,0,76,0,74,72,69,0],[72,0,69,0,72,74,72,0],[74,0,76,0,74,0,67,0],
+        [79,81,79,76,0,76,74,0],[76,0,72,0,69,72,76,0],[77,76,72,0,69,0,72,0],[74,76,74,71,67,0,0,0]]},
+  {name:"Disco Bingo",bpm:124,lead:"brass",bass:"saw",stab:"saw",
+   ch:[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],root:[33,29,36,31],
+   k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",oh:1,sh:"x.x.x.x.x.x.x.x.",b:"x.o.x.o.x.o.x.o.",c:"x..x..x...x..x..",
+   mel:[[76,0,76,74,72,0,69,0],[72,0,72,74,76,0,77,76],[79,0,79,77,76,0,72,0],[74,0,74,76,74,72,71,0],
+        [81,0,79,0,76,0,79,81],[77,0,76,0,72,0,74,76],[79,79,76,0,72,0,76,79],[74,76,79,0,83,0,79,0]]},
+  {name:"Tropical",bpm:98,lead:"marimba",bass:"sine",stab:"tri",
+   ch:[[53,57,60],[55,59,62],[52,55,59],[57,60,64]],root:[29,31,28,33],
+   k:"x...x...x...x...",s:"...x..x....x..x.",h:"x.x.x.x.x.x.x.x.",sh:"x.xxx.xxx.xxx.xx",b:"x.....x...o.....",c:"..x..x....x..x..",
+   mel:[[72,0,69,72,0,74,72,0],[74,0,71,74,0,76,74,0],[71,0,67,71,0,72,71,0],[72,0,69,0,76,0,72,0],
+        [77,76,72,0,69,0,72,74],[79,77,74,0,71,0,74,76],[76,74,71,0,67,0,71,72],[76,0,72,0,69,0,0,0]]},
+  {name:"Arcade",bpm:140,lead:"chip",bass:"sq",stab:"none",
+   ch:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],root:[36,31,33,29],
+   k:"x.....x...x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",sh:"",b:"x.x.o.x.x.x.o.x.",c:"",
+   mel:[[72,76,79,84,79,76,72,76],[71,74,79,83,79,74,71,74],[69,72,76,81,76,72,69,72],[65,69,72,77,72,69,72,74],
+        [84,0,83,84,0,79,76,79],[83,0,81,83,0,79,74,79],[81,0,79,81,0,76,72,76],[77,79,81,79,77,76,74,0]]}];
  function curView(){try{return curV}catch(e){return""}}
  const KEY=()=>curView()==="shaker"?"bn-bgm-s":"bn-bgm-p";
- const isOn=()=>{try{const v=localStorage.getItem(KEY());return v==null?curView()==="shaker":v==="1"}catch(e){return curView()==="shaker"}};
- const BPM=104,STEP=60/BPM/2;
+ /* saved value: 0 = off, 1..n = track number (old "1" = first track) */
+ const trackNo=()=>{try{const v=localStorage.getItem(KEY());if(v==null)return curView()==="shaker"?1:0;const n=parseInt(v,10);return n>=0&&n<=TRACKS.length?n:1}catch(e){return curView()==="shaker"?1:0}};
  const hz=m=>440*Math.pow(2,(m-69)/12);
- const CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],BASS=[36,33,29,31];
- const MEL=[[76,0,79,0,81,79,76,0, 72,0,76,0,74,72,69,0, 72,0,69,0,72,74,72,0, 74,0,76,0,74,0,67,0],
-            [79,81,79,76,0,76,74,0, 76,0,72,0,69,72,76,0, 77,76,72,0,69,0,72,0, 74,76,74,71,67,0,0,0]];
- let ctx=null,out=null,duck=null,timer=0,step=0,next=0,playing=false,noise=null;
+ let ctx=null,out=null,duck=null,timer=0,step=0,next=0,playing=false,noise=null,T=TRACKS[0],cur=0;
  function setup(){ctx=A();out=ctx.createGain();out.gain.value=0;duck=ctx.createGain();duck.gain.value=1;
-  const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4200;out.connect(lp);lp.connect(duck);duck.connect(ctx.destination);
-  const n=ctx.sampleRate*.05|0;noise=ctx.createBuffer(1,n,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
- function tone(f,t,len,type,vol,att){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(att||.012));g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)}
- function hat(t,vol){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type="highpass";f.frequency.value=7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.04);s.connect(f);f.connect(g);g.connect(out);s.start(t)}
- function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.16);o.connect(g);g.connect(out);o.start(t);o.stop(t+.2)}
- function play(i,t){const bar=(i>>3)%4,pos=i%8,ph=(i>>5)%2;
-  if(pos===0||pos===4)kick(t);
-  hat(t,pos%2?.05:.025);
-  if(pos===0)tone(hz(BASS[bar]),t,STEP*2.6,"triangle",.32);
-  if(pos===3)tone(hz(BASS[bar]+12),t,STEP*.9,"triangle",.2);
-  if(pos===4)tone(hz(BASS[bar]+7),t,STEP*1.8,"triangle",.26);
-  if(pos===2||pos===6)CH[bar].forEach(m=>tone(hz(m+12),t,STEP*.8,"triangle",.045,.008));
-  const m=MEL[ph][i%32];if(m){tone(hz(m),t,STEP*1.5,"square",.028,.006);tone(hz(m),t,STEP*1.7,"sine",.07,.006)}}
- function tick(){while(next<ctx.currentTime+.25){play(step,next);step++;next+=STEP}}
- function start(){if(playing)return;try{if(!ctx)setup();else A()}catch(e){return}playing=true;step=0;next=ctx.currentTime+.08;
-  out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(out.gain.value,ctx.currentTime);out.gain.linearRampToValueAtTime(.16,ctx.currentTime+1.5);
-  clearInterval(timer);tick();timer=setInterval(tick,90)}
- function stop(){if(!playing)return;playing=false;const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{if(!playing)clearInterval(timer)},450)}
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;
+  out.connect(comp);comp.connect(duck);duck.connect(ctx.destination);
+  const n=ctx.sampleRate*.25|0;noise=ctx.createBuffer(1,n,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+ function env(g,t,vol,att,len){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+len)}
+ function osc(type,f,t,len,vol,att,dest,cut){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;env(g,t,vol,att||.008,len);
+  if(cut){const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.setValueAtTime(cut*3,t);lp.frequency.exponentialRampToValueAtTime(cut,t+len*.6);o.connect(lp);lp.connect(g)}else o.connect(g);
+  g.connect(dest||out);o.start(t);o.stop(t+len+.05)}
+ function nz(t,len,vol,type,f,q){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);s.connect(fl);fl.connect(g);g.connect(out);s.start(t);s.stop(t+len+.02)}
+ function kick(t,v){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.22);o.connect(g);g.connect(out);o.start(t);o.stop(t+.25)}
+ function clap(t){[0,.012,.024].forEach(d=>nz(t+d,.09,.22,"bandpass",1500,1.2))}
+ function lead(m,t,len){const f=hz(m);switch(T.lead){
+  case "marimba":osc("sine",f,t,.35,.22,.004);osc("sine",f*4,t,.08,.05,.002);break;
+  case "brass":osc("sawtooth",f,t,len*1.4,.09,.02,null,1800);osc("square",f/2,t,len*1.2,.03,.02,null,1200);break;
+  case "chip":osc("square",f,t,len*.9,.06,.003);break;
+  default:osc("square",f,t,len*1.3,.05,.005,null,2600);osc("sine",f,t,len*1.6,.1,.005)}}
+ function bass(m,t,len){const f=hz(m);switch(T.bass){
+  case "saw":osc("sawtooth",f,t,len,.2,.005,null,500);break;
+  case "sine":osc("sine",f,t,len*1.5,.45,.01);osc("triangle",f*2,t,len*.5,.08,.005);break;
+  case "sq":osc("square",f,t,len*.8,.09,.003);break;
+  default:osc("triangle",f,t,len*1.4,.38,.008)}}
+ function stab(ch,t,len){if(T.stab==="none")return;ch.forEach(m=>T.stab==="saw"?osc("sawtooth",hz(m+12),t,len,.035,.005,null,2200):osc("triangle",hz(m+12),t,len,.055,.006))}
+ function play(i,t){const S=60/T.bpm/4,bar=(i>>4)%4,pos=i%16,ph=(i>>6)%2;
+  if(T.k[pos]==="x")kick(t,pos%8===0?.85:.65);
+  if(T.s[pos]==="x")T.lead==="chip"?nz(t,.1,.25,"highpass",1800):clap(t);
+  if(T.h[pos]==="x")T.oh?nz(t,.18,.09,"highpass",7500):nz(t,.04,.07,"highpass",8000);
+  if(T.sh&&T.sh[pos]==="x")nz(t,.03,pos%4===2?.05:.025,"highpass",10000);
+  const b=T.b[pos];if(b&&b!==".")bass(T.root[bar]+(b==="o"?12:b==="f"?7:0),t,S*1.8);
+  if(T.c&&T.c[pos]==="x")stab(T.ch[bar],t,S*1.4);
+  if(pos%2===0){const m=T.mel[ph*4+bar][pos/2];if(m)lead(m,t,S*2)}}
+ function tick(){while(next<ctx.currentTime+.25){play(step,next);step++;next+=60/T.bpm/4}}
+ function start(n){if(playing&&cur===n)return;try{if(!ctx)setup();else A()}catch(e){return}
+  T=TRACKS[n-1];cur=n;step=0;next=ctx.currentTime+.08;
+  if(!playing){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(out.gain.value,ctx.currentTime);out.gain.linearRampToValueAtTime(.22,ctx.currentTime+1.2)}
+  playing=true;clearInterval(timer);tick();timer=setInterval(tick,90)}
+ function stop(){if(!playing)return;playing=false;cur=0;const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{if(!playing)clearInterval(timer)},450)}
  let lastD=1;function duckTo(v){if(!ctx||v===lastD)return;lastD=v;const t=ctx.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(v,t+(v<1?.15:.6))}
  const btn=document.createElement("button");btn.className="ibtn";btn.id="bgmBtn";btn.hidden=true;
- const draw=()=>{const on=isOn();btn.innerHTML=on?MON:MOFF;btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Turn background music off":"Turn background music on");btn.title=on?"Music on":"Music off"};
- btn.onclick=()=>{const on=!isOn();try{localStorage.setItem(KEY(),on?"1":"0")}catch(e){}draw();loop();toast(on?"Background music on":"Background music off",on?"vol":"mute")};
+ const draw=()=>{const n=trackNo();btn.innerHTML=n?MON:MOFF;btn.setAttribute("aria-label",n?`Music: ${TRACKS[n-1].name}. Tap for the next song`:"Music off. Tap to play music");btn.title=n?`Music: ${TRACKS[n-1].name} (tap for next)`:"Music off"};
+ /* each tap: next song … after the last song, music off */
+ btn.onclick=()=>{const n=(trackNo()+1)%(TRACKS.length+1);try{localStorage.setItem(KEY(),String(n))}catch(e){}draw();loop();
+  toast(n?`Music: ${TRACKS[n-1].name} (${n} of ${TRACKS.length})`:"Background music off",n?"vol":"mute")};
  const tl=document.getElementById("tools");if(tl)tl.insertBefore(btn,document.getElementById("zoomBtn")||tl.firstChild);
  let shownFor="";
  function loop(){const v=curView(),game=v==="shaker"||v==="play";if(btn.hidden===game)btn.hidden=!game;if(game&&shownFor!==v){shownFor=v;draw()}if(!game)shownFor="";
-  const want=game&&isOn()&&!document.hidden;if(want)start();else stop();
+  const n=trackNo(),want=game&&n>0&&!document.hidden;if(want)start(n);else stop();
   if(playing){let sp=false;try{sp=speechSynthesis.speaking}catch(e){}duckTo(window.__rec?0:(sp||window.__voP)?.22:1)}}
- window.bgmState=()=>({playing,duck:lastD,on:isOn(),btn:!btn.hidden});
+ window.bgmState=()=>({playing,track:cur?TRACKS[cur-1].name:"",duck:lastD,on:trackNo()>0,btn:!btn.hidden});
  setInterval(loop,250);document.addEventListener("visibilitychange",loop);
 })();
 </script>
