@@ -1059,7 +1059,8 @@ cv.onpointerup=endD;cv.onpointercancel=endD;
 $("#shPick").onchange=e=>{const h=e.target.value.toLowerCase();if(!SH.some(x=>x[1]===h)){SH.push(["Custom",h]);const cu=()=>SH.map((x,i)=>x[0]==="Custom"?i:-1).filter(i=>i>=0);if(cu().length>8)SH.splice(cu()[0],1);safe("bn-sc",JSON.stringify(SH.filter(x=>x[0]==="Custom").map(x=>x[1])))}buildShaker();setC(SH.findIndex(x=>x[1]===h))};
 $("#prv").onclick=()=>setC(ci-1);$("#nxt").onclick=()=>setC(ci+1);
 let spat=safe("bn-sp")||"line";if(!PT[spat])spat="line";
-function colsOf(k){const c=new Set();PT[k][1].forEach(p=>p.forEach(i=>c.add(i%5)));return c}
+/* the free center (square 12) is always marked, so it never needs an N number called */
+function colsOf(k){const c=new Set();PT[k][1].forEach(p=>p.forEach(i=>{if(i!==12)c.add(i%5)}));if(!c.size)c.add(2);return c}
 function poolFor(k){const c=colsOf(k),a=[];for(let n=1;n<=75;n++)if(c.has(Math.floor((n-1)/15)))a.push(n);return a}
 function totalBalls(){return called.length+pool.length}
 $("#spill").onclick=()=>{if(called.length)toast("Pattern is locked. Tap New game to change it.");else show("shaker-setup")};
