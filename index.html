@@ -708,9 +708,9 @@ body.room-host #checkBtn,body.joined #showQR{display:none!important}
 /* ---------- landscape: player card beside the called numbers ---------- */
 @media (orientation:landscape) and (min-width:640px){
  body:has(#v-play.on) .app{max-width:1060px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
- #v-play.on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(10,auto) 1fr;column-gap:22px;align-items:start}
- #v-play.on>*{grid-column:1;min-width:0}
- #v-play.on>#playCard{grid-column:2;grid-row:1/-1;width:min(calc((100vh - 92px)/1.16),56vw,640px);width:min(calc((100dvh - 92px)/1.16),56vw,640px);margin-top:0}
+ #v-play.on{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(10,auto) 1fr;column-gap:24px;align-items:start}
+ #v-play.on>*{grid-column:2;min-width:0}
+ #v-play.on>#playCard{grid-column:1;grid-row:1/-1;width:min(calc((100vh - 86px)/1.16),62vw,720px);width:min(calc((100dvh - 86px)/1.16),62vw,720px);margin-top:0}
  #v-play.on>.spill{justify-self:center}
 }
 /* the chat button sits bottom-right: leave room to scroll content above it */
@@ -731,7 +731,8 @@ body.chat-on .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (orientation:landscape) and (min-width:640px) and (max-height:480px){
  #v-shaker .stage{grid-template-areas:"bot ball bd" "bot hint aut" "shk pill ctl" "shk rec ctl";row-gap:6px}
  #v-shaker .bottle{height:min(150px,36vh)}
- #v-shaker .shakebtn{align-self:start;white-space:nowrap;padding:12px 10px;font-size:16px}
+ #v-shaker .shakebtn{align-self:start;white-space:nowrap;padding:12px 8px;font-size:15px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;justify-content:center}
+ #v-shaker .spill{font-size:12px;line-height:1.25;height:auto;min-height:0;padding-top:6px;padding-bottom:6px}
  #v-shaker .ctl>*{min-width:0}
  #v-shaker .ctl button{font-size:13px;padding-left:8px;padding-right:8px}
 }
@@ -751,6 +752,93 @@ body.xmas .xlights::before{content:"";position:absolute;left:0;right:0;top:2px;h
 body.xmas .xlhat{position:absolute;left:31px;top:-9px;width:72px;height:58px;z-index:3;pointer-events:none;animation:lfloat 4.5s ease-in-out infinite}
 body.xmas .xhat.xhatL{position:static;width:72px;height:58px;transform:rotate(-12deg);transform-origin:30% 85%}
 .xlhat{display:none}body.xmas .xlhat{display:block}
+
+/* ===== landscape phones (short screens): use the width, keep every popup on screen ===== */
+@media (orientation:landscape) and (max-height:520px){
+ .modal{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+ .sheet{max-height:calc(100dvh - 16px);overscroll-behavior:contain}
+ /* home: the two roles side by side */
+ body:has(#v-home.on) .app{max-width:1060px}
+ #v-home .hero h1{font-size:28px;line-height:1.15;margin-bottom:4px}
+ #v-home .hero p{margin:0 0 10px}
+ #v-home .roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ #v-home .roles .role{margin:0}
+ /* player card setup: settings on the left, card preview on the right */
+ body:has(#v-player-setup.on) .app{max-width:1060px}
+ #v-player-setup .glass{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start}
+ #v-player-setup .glass>*{grid-column:1;min-width:0}
+ #v-player-setup .glass>.lbl:has(+ #prevCard){grid-column:2;grid-row:1}
+ #v-player-setup .glass>#prevCard{grid-column:2;grid-row:2/span 30;width:min(calc((100dvh - 110px)/1.16),42vw,420px);margin-top:0}
+ /* welcome: intro and buttons left, the three points right */
+ .sheet.welc{width:min(780px,100%)}
+ .welc .wscroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:22px;align-items:center}
+ .welc .wscroll>*{grid-column:1}
+ .welc .wscroll>ul{grid-column:2;grid-row:1/span 6;margin:0}
+ .welc .wi{width:52px;height:52px;margin-bottom:6px}
+ .welc h3{font-size:22px}
+ /* donate + invite + show-card QR: QR on the right */
+ .sheet.dons,.sheet.qrs{width:min(720px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center;align-content:center}
+ .sheet.dons>*,.sheet.qrs>*{grid-column:1}
+ .sheet.dons>.dqr{grid-column:2;grid-row:1/span 9;width:min(calc(100dvh - 60px),260px);margin:0}
+ .sheet.qrs>.qrbox{grid-column:2;grid-row:1/span 9;width:min(calc(100dvh - 60px),280px);margin:0}
+ /* install steps in two columns */
+ .sheet.insh{width:min(780px,100%)}
+ .insh .insteps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .insh .insteps[hidden]{display:none}
+ /* custom pattern editor: grid on the right, sized to the screen height */
+ #pe .sheet{width:min(720px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center}
+ #pe .sheet>*{grid-column:1}
+ #pe .pgrid{grid-column:2;grid-row:1/span 4;width:min(calc((100dvh - 56px)/1.17),340px);gap:5px}
+ #pe .pgrid button{border-radius:9px}
+ /* card check camera: camera left, message and buttons right */
+ .sheet.scs{width:min(720px,100%)}
+ #scCam{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+ #scCam>.scwrap{grid-row:1/span 2;width:min(calc(100dvh - 110px),300px);margin:0}
+ /* join room and other forms: tighter spacing */
+ #md .sheet{width:min(560px,100%)}
+ /* card numbers sized by screen height so the card can shrink to fit */
+ #prevCard .cell,#playCard .cell{font-size:clamp(13px,6.2vh,28px)}
+ #prevCard .card .hd b,#playCard .card .hd b{font-size:clamp(18px,7.5vh,34px)}
+ #prevCard .card,#playCard .card{min-width:0}
+ #playCard .cell{font-size:clamp(14px,7.4vh,34px)}
+ /* shaker setup on a landscape phone: smaller shaker so its options stay on screen */
+ #v-shaker-setup h2{font-size:20px;margin-bottom:2px}
+ #v-shaker-setup .slide svg{height:min(31vh,150px)}
+ #v-shaker-setup .cname{font-size:17px;margin-top:2px}
+ #v-shaker-setup .dots{margin-top:4px}
+ #v-shaker-setup .sl .hint{display:none}
+ #v-shaker-setup .sl .opts{margin-top:8px;gap:8px}
+ #v-shaker-setup .sl .opts>*{padding-top:7px;padding-bottom:7px;font-size:13px}
+ #playCard .card .hd b{font-size:clamp(20px,8.6vh,40px)}
+}
+
+/* room winner pop-up */
+.wpop{text-align:center}
+.wpop .wbig{margin:0 0 12px;font:700 40px/1 "Fredoka",sans-serif;background:linear-gradient(90deg,#facc15,#f97316,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wwho{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 10px}
+.wwho .rav{width:72px;height:72px;font-size:38px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.wwho b{font:600 24px "Fredoka","Outfit",sans-serif}
+.wprz{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,#facc15 18%,transparent);border:1px solid color-mix(in srgb,#facc15 45%,transparent);color:var(--ink);font-weight:700;font-size:17px}
+.wprz .ico{color:#facc15;width:20px;height:20px}
+.wtg{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;margin:0 auto 10px;padding:8px 16px;font-size:14px}
+.wtg .ico{transition:transform .2s}.wtg.open .ico{transform:rotate(180deg)}
+.wfold{margin:0 auto 12px;max-width:280px}
+.wmc{background:linear-gradient(180deg,#7c3aed,#6d28d9);border-radius:14px;padding:8px}
+.wmh{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:4px}.wmh b{color:#fff;font:700 18px "Fredoka",sans-serif}
+.wmg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.wmg span{background:#fbf7ee;color:#1b1440;border-radius:6px;padding:6px 0;font:600 15px "Fredoka",sans-serif}
+.wmg span.hit{background:#f43f5e;color:#fff}
+.wmg span.fr{background:#facc15;color:#1b1440}
+.wmg span.fo{color:#d97706}
+.wcards{display:flex;flex-direction:column;align-items:center}
+.wprz+.wcards,.wwho+.wcards{margin-top:2px}
+.wpop .prow{margin-top:4px}
+
+/* two-column shaker setup: keep the shaker picker at the top even when the room box makes the right side tall */
+@media (orientation:landscape) and (min-width:640px){
+ #v-shaker-setup .sl{align-self:start}
+ #v-shaker-setup .car{flex:none}
+}
 </style>
 </head>
 <body>
@@ -776,8 +864,7 @@ body.xmas .xhat.xhatL{position:static;width:72px;height:58px;transform:rotate(-1
 
  <section class="view" id="v-shaker-setup">
   <div class="glass"><h2>Choose your shaker</h2>
-   <div class="sl"><div class="car"><button class="arr" id="prv" aria-label="Previous color"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div></div><div class="sr"><div class="lbl">Winning pattern</div><div class="chips" id="spt"></div><div class="pinfo" id="pinfo"></div><div class="lbl">Winner’s prize <span style="opacity:.7">(optional)</span></div><div class="prz"><div class="seg" role="group" aria-label="Prize type"><button type="button" data-k="cash" aria-pressed="true">₱ Cash</button><button type="button" data-k="item" aria-pressed="false">Item</button></div><div class="przf"><span class="przc" aria-hidden="true">₱</span><input id="przIn" autocomplete="off" aria-label="Prize amount in pesos"></div></div>
-   <div class="opts"><label class="addc" title="Add a custom shaker color"><span class="pl" aria-hidden="true">+</span>Custom color<input type="color" id="shPick" value="#00b4d8" aria-label="Pick a custom shaker color"></label><button class="vtg on" id="vtog" aria-pressed="true"></button></div>
+   <div class="sl"><div class="car"><button class="arr" id="prv" aria-label="Previous color"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="cview" id="cview"><div class="ctrack" id="ctrack"></div></div><button class="arr" id="nxt" aria-label="Next color"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="cname" id="cname"></div><div class="dots" id="dots"></div><div class="hint" style="text-align:center">Swipe the shaker to choose a color</div><div class="opts"><label class="addc" title="Add a custom shaker color"><span class="pl" aria-hidden="true">+</span>Custom color<input type="color" id="shPick" value="#00b4d8" aria-label="Pick a custom shaker color"></label><button class="vtg on" id="vtog" aria-pressed="true"></button></div></div><div class="sr"><div class="lbl">Winning pattern</div><div class="chips" id="spt"></div><div class="pinfo" id="pinfo"></div><div class="lbl">Winner’s prize <span style="opacity:.7">(optional)</span></div><div class="prz"><div class="seg" role="group" aria-label="Prize type"><button type="button" data-k="cash" aria-pressed="true">₱ Cash</button><button type="button" data-k="item" aria-pressed="false">Item</button></div><div class="przf"><span class="przc" aria-hidden="true">₱</span><input id="przIn" autocomplete="off" aria-label="Prize amount in pesos"></div></div>
    <button class="cta" id="startShake"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Start</span></button>
    <button class="ghost" id="newGameSetup" hidden style="width:100%;margin-top:10px;padding:13px;font-size:16px;align-items:center;justify-content:center;gap:8px"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>New game</span></button></div></div>
  </section>
@@ -1822,6 +1909,23 @@ window.roomEndGame=()=>{if(mode!=="host"||!players.size)return 0;const n=players
 let wins=[],winSeen=new Set(),winGame=-1,allDone=false;
 function stateMsg(){return{t:"s",pat:spat,custom:spat==="custom"?PT.custom[1][0]:null,n:cardsN,game,c:visCalls().slice(0,75),hold:holdN()>0,ann:annMode,sc:shColor,tot:totalBalls(),w:wins.map(w=>w.name),ps:!!paused,pz:prizeText()?{k:prize.k,v:prize.v}:null,done:!pool.length&&called.length>0&&!busy&&!holdN()}}
 function cardNeed(c,cs){return Math.min(...PT[spat][1].map(l=>l.filter(i=>i!==12&&!(cs.has(c.n[i])&&c.m.includes(i))).length))}
+/* winner pop-up (shaker): avatar + name, prize if any, and each winning card folded away behind a button */
+function winCardHtml(c,cs){const t=new Set(PT[spat][1].length===1?PT[spat][1][0]:[]);
+ return `<div class="wmc"><div class="wmh">${"BINGO".split("").map(l=>`<b>${l}</b>`).join("")}</div><div class="wmg">${c.n.map((n,i)=>{const free=i===12,hit=free||(c.m.includes(i)&&cs.has(n));
+  return `<span class="${hit&&!free?"hit":""}${free?(t.has(12)?" fr":" fo"):""}">${free?"★":n}</span>`}).join("")}</div></div>`}
+function winPop(fresh,cs){const pzT=prizeText(),pzE=prizeEach(prize,wins.length),by=new Map();
+ fresh.forEach(f=>{const p=players.get(f.id);if(!p)return;if(!by.has(f.id))by.set(f.id,{p,ks:[]});by.get(f.id).ks.push(f.k)});
+ let h=`<div class="wpop"><h2 class="wbig">BINGO!</h2>`;
+ by.forEach(({p})=>{h+=`<div class="wwho">${av(p.a)}<b>${esc(p.name)}</b></div>`});
+ if(pzT)h+=`<div class="wprz">${TI.trophy}<span>${esc(pzT)}${pzE?` · ${esc(pzE)}`:""}</span></div>`;
+ h+=`<div class="wcards">`;
+ by.forEach(({p,ks})=>{
+  ks.forEach(k=>{const c=p.cards[k-1];if(!c)return;const lab=(by.size>1?esc(p.name)+"’s ":"")+(p.cards.length>1?`card ${k}`:"card");
+   h+=`<button class="ghost wtg" type="button" aria-expanded="false"><span>Show ${lab}</span>${'<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'}</button><div class="wfold" hidden>${winCardHtml(c,cs)}</div>`})});
+ h+=`</div><div class="prow"><button class="ghost" id="wpStay" type="button"><span>Stay paused</span></button><button class="cta" id="wpGo" type="button"><span>Keep shaking</span></button></div></div>`;
+ modal(h);
+ $("#mdb").querySelectorAll(".wtg").forEach(b=>b.onclick=()=>{const f=b.nextElementSibling,open=f.hidden;f.hidden=!open;b.setAttribute("aria-expanded",open);b.classList.toggle("open",open);b.firstElementChild.textContent=b.firstElementChild.textContent.replace(/^(Show|Hide)/,open?"Hide":"Show");if(open)f.scrollIntoView({block:"nearest",behavior:"smooth"})});
+ $("#wpStay").onclick=()=>close();$("#wpGo").onclick=()=>{close();setPaused(false)};$("#wpGo").focus()}
 setInterval(()=>{if(mode!=="host")return;
  if(winGame!==game||!called.length){winGame=game;wins=[];winSeen.clear();allDone=false}
  if(!called.length)return;
@@ -1831,9 +1935,8 @@ setInterval(()=>{if(mode!=="host")return;
   fresh.forEach(f=>{if(!wins.some(w=>w.id===f.id))wins.push({id:f.id,name:f.name})});
   try{setAuto(false,true)}catch(e){}if(!paused)setPaused(true,true);
   try{bingoSfx()}catch(e){}try{navigator.vibrate([80,40,80])}catch(e){}
-  const who=[...new Set(fresh.map(f=>f.name))],cardTxt=fresh.length===1&&fresh[0].n>1?` on card ${fresh[0].k}`:"";
-  const pzT=prizeText(),pzE=prizeEach(prize,wins.length);
-  askConfirm("BINGO!",`${who.join(" and ")} completed ${pname(spat)}${cardTxt}. Every marked number was called.${pzT?` Prize: ${pzT}${pzE?` (${wins.length} winners, ${pzE})`:""}.`:""} Shaking is paused, so check the card, then keep shaking or start a new game.`,"Keep shaking","Stay paused",()=>setPaused(false));
+  const who=[...new Set(fresh.map(f=>f.name))];
+  winPop(fresh,cs);
   $("#hint").textContent=`BINGO! ${who.join(", ")}`}
  if(!pool.length&&!busy&&!allDone){allDone=true;try{setAuto(false,true)}catch(e){}
   toast(`All ${totalBalls()} numbers have been called`);$("#hint").textContent=`All ${totalBalls()} numbers called · Tap New game to play again`}
